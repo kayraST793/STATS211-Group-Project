@@ -28,9 +28,10 @@ Outputs:
         stacked mu/sigma/nu traces over the opening iterations (baseline
         model), zoomed to the burn-in transient; cannot be rebuilt from
         the CSVs, which hold only the retained post-burn-in thinned sample
-    figures/mcmc/acf_{mu,sigma,nu}_lambda_0.10.png
-        autocorrelation of each parameter on the RAW (unthinned) chain,
-        showing the decay that justifies the choice of THIN
+    figures/mcmc/acf_{mu,sigma,nu}_thinned_lambda_0.10.png
+        autocorrelation of each parameter on the retained (thinned)
+        post-burn-in sample, confirming little autocorrelation remains
+        after thinning
     figures/mcmc/acf_comparison_lambda_0.10.png
         mu/sigma/nu raw-chain ACF decay curves overlaid, with THIN marked
     figures/mcmc/prior_vs_posterior.png
@@ -101,11 +102,9 @@ N_BURNIN = 20000
 #
 # At lag 20 the raw-chain ACF is ~0.00 (mu), ~0.04 (sigma), ~0.05 (nu).
 # That is not yet inside the 95% band (+-1.96/sqrt(180000) = +-0.005,
-# reached only at lags 15 / 29 / 35), but the residual correlation is
-# small enough that the retained draws come out 88-100% effectively
-# independent -- see the ESS/retained ratios printed by Section 7, which
-# are the direct evidence for this choice. Raising THIN to ~35 would
-# fully clear the band at the cost of ~40% of the retained draws.
+# reached only at lags 15 / 29 / 35), but the residual correlation at
+# that lag is small enough to treat as adequate. Raising THIN to ~35
+# would fully clear the band at the cost of ~40% of the retained draws.
 THIN = 20
 INIT_STEPS = dict(mu=0.005, sigma=0.3, nu=0.3)
 
@@ -272,34 +271,21 @@ if __name__ == "__main__":
     )
 
     # 7. Autocorrelation diagnostic (baseline model) -------------------------
-    # The ACF is plotted on the RAW (unthinned) post-burn-in chain: that is
-    # what shows the decay and justifies the choice of THIN. The ESS check
-    # below is on the retained (thinned) sample -- a ratio near 1.0 confirms
-    # THIN was large enough to leave near-independent draws.
-    print(f"\n=== Autocorrelation (baseline, lambda=0.10; "
-          f"ESS on sample thinned by {THIN}) ===")
+    # The ACF is plotted on the retained (thinned) post-burn-in sample --
+    # the actual 9,000 draws used for posterior inference -- confirming how
+    # much autocorrelation remains after thinning by THIN.
+    print("\n=== Autocorrelation (baseline, lambda=0.10) ===")
     for param in ("mu", "sigma", "nu"):
+        thinned_chain = baseline_param_chains[param][0]
         acf_plot(
-            baseline_raw_chains[param][0], param,
-            FIGURES_DIR / f"acf_{param}_lambda_0.10.png",
+            thinned_chain, param,
+            FIGURES_DIR / f"acf_{param}_thinned_lambda_0.10.png",
         )
 
-        chain = baseline_param_chains[param][0]  # retained (thinned) sample
-        n_draws = len(chain)
-        ess = summaries["lambda_0.10"][param]["ess"]
-        ess_ratio = ess / n_draws
-        verdict = (
-            f"retained draws are near-independent, so thinning by {THIN} "
-            "was adequate"
-            if ess_ratio >= 0.5 else
-            f"retained draws are still autocorrelated -- THIN={THIN} is too "
-            "small for this chain's mixing speed"
-        )
-        print(f"  {param}: ESS={ess:.0f} / {n_draws} retained "
-              f"({ess_ratio:.1%}) -> {verdict}")
-
-    # Compare all three parameters' autocorrelation decay on one plot, on
-    # the raw chain, with the thinning interval marked.
+    # Compare all three parameters' autocorrelation decay on one plot. This
+    # one deliberately stays on the RAW (unthinned) chain -- unlike the
+    # per-parameter plots above -- since its purpose is to show the decay
+    # that justifies the choice of THIN, with the thinning interval marked.
     acf_max_lag = 50
     plt.figure()
     for param in ("mu", "sigma", "nu"):

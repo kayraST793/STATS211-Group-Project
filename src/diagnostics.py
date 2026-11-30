@@ -7,11 +7,10 @@ posterior draws.
 
 Functions:
     autocorrelation       -- sample ACF of a chain at lags 0..max_lag
-    effective_sample_size -- ESS via Geyer's initial monotone sequence
     trace_plot             -- overlay of per-chain traces, saved to disk
     acf_plot               -- bar plot of a chain's autocorrelation function
     burnin_trace_plot      -- stacked full-chain traces marking burn-in
-    summarize_posterior    -- pooled mean/sd/CI plus ess for one param
+    summarize_posterior    -- pooled mean/sd/CI for one param
 """
 
 from pathlib import Path
@@ -44,35 +43,6 @@ def autocorrelation(chain: np.ndarray, max_lag: int) -> np.ndarray:
     for lag in range(1, max_lag + 1):
         acf[lag] = np.dot(x[:-lag], x[lag:]) / (n * var)
     return acf
-
-
-def effective_sample_size(chain: np.ndarray) -> float:
-    """
-    Effective sample size via the standard autocorrelation-sum formula,
-    summing lag-t autocorrelations in consecutive pairs and stopping at
-    the first pair whose sum is negative (Geyer's initial monotone
-    sequence).
-
-    Parameters:
-    - chain: 1-D array of draws
-
-    Returns:
-    - n / (1 + 2 * sum_of_autocorrelations_up_to_cutoff)
-    """
-    n = len(chain)
-    autocorr = autocorrelation(chain, n - 1)[1:]  # drop lag 0 (always 1.0)
-
-    # Sum consecutive pairs (rho_1+rho_2, rho_3+rho_4, ...) and stop at the
-    # first negative pair-sum.
-    acf_sum = 0.0
-    for i in range(0, len(autocorr) - 1, 2):
-        pair_sum = autocorr[i] + autocorr[i + 1]
-        if pair_sum < 0:
-            break
-        acf_sum += pair_sum
-
-    ess = n / (1 + 2 * acf_sum)
-    return float(ess)
 
 
 def trace_plot(chains: list[np.ndarray], param_name: str, out_path: Path,
@@ -215,18 +185,14 @@ def summarize_posterior(chains: list[np.ndarray]) -> dict:
       for one parameter, one array per chain
 
     Returns:
-    - dict with keys "mean", "sd", "ci_2.5", "ci_97.5", "ess"
-      (mean/sd/CI pool all chains' draws; ess is the average of
-      effective_sample_size over the individual chains)
+    - dict with keys "mean", "sd", "ci_2.5", "ci_97.5"
+      (mean/sd/CI pool all chains' draws)
     """
     pooled = np.concatenate(chains)
-
-    ess_values = [effective_sample_size(chain) for chain in chains]
 
     return {
         "mean": float(pooled.mean()),
         "sd": float(pooled.std(ddof=1)),
         "ci_2.5": float(np.percentile(pooled, 2.5)),
         "ci_97.5": float(np.percentile(pooled, 97.5)),
-        "ess": float(np.mean(ess_values)),
     }

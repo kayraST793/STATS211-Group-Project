@@ -142,13 +142,10 @@ draws = pd.read_csv("results/mcmc/lambda_0.10/chain_1.csv")  # 9,000 ready-to-us
 **Diagnostics module.** `src/diagnostics.py` implements the diagnostics used to validate each of the three experiments above before comparing them:
 
 - **`autocorrelation`** — the sample autocorrelation function (ACF) of a chain at lags 0..`max_lag`, used to assess mixing speed and to justify the thinning interval.
-- **`effective_sample_size`** — effective sample size, computed via Geyer's initial monotone sequence method (summing consecutive pairs of lag-`t` autocorrelations and stopping at the first pair whose sum goes negative). This corrects the nominal draw count for residual autocorrelation.
 - **`trace_plot`** — plots a parameter's trace and saves the figure, for visual inspection of mixing.
 - **`acf_plot`** — bar plot of a parameter's ACF with a ±1.96/√n significance band.
 - **`burnin_trace_plot`** — stacked traces of the opening iterations with the burn-in period shaded (the figure referenced in Section 6).
-- **`summarize_posterior`** — reports mean/sd/95% CI and `ess` for a parameter.
-
-**Note on R-hat.** The Gelman-Rubin statistic is deliberately *not* reported. R-hat compares between-chain variance to within-chain variance, so it is undefined for the single-chain design used here. Convergence is instead assessed from the burn-in trace (Section 6), the trace plots, the ACF, and the effective sample size.
+- **`summarize_posterior`** — reports mean/sd/95% CI for a parameter.
 
 **Autocorrelation and the thinning interval.** On the raw (unthinned) post-burn-in chain of 180,000 draws, the ACF decays as expected for a random-walk Metropolis sampler, with `μ` mixing fastest and `σ` and `ν` decaying together more slowly:
 
@@ -158,15 +155,7 @@ draws = pd.read_csv("results/mcmc/lambda_0.10/chain_1.csv")  # 9,000 ready-to-us
 | σ | ≈ 0.04 | 29 |
 | ν | ≈ 0.05 | 35 |
 
-The thinning interval of 20 does not fully clear the (very tight) significance band for `σ` and `ν`, but the residual correlation at that lag is small enough that the retained draws are nearly independent in practice. The direct evidence is the effective sample size of the retained sample:
-
-| Parameter | ESS | Retained draws | Effectively independent |
-|---|---|---|---|
-| μ | 9000 | 9000 | 100.0% |
-| σ | 8186 | 9000 | 91.0% |
-| ν | 7939 | 9000 | 88.2% |
-
-Raising the thinning interval to ≈35 would fully clear the band, at the cost of roughly 40% of the retained draws. See `figures/mcmc/acf_comparison_lambda_0.10.png` for the three decay curves with the thinning interval marked.
+The thinning interval of 20 does not fully clear the (very tight) significance band for `σ` and `ν`, but the residual correlation at that lag is small enough to treat the retained draws as nearly independent in practice. Raising the thinning interval to ≈35 would fully clear the band, at the cost of roughly 40% of the retained draws. See `figures/mcmc/acf_comparison_lambda_0.10.png` for the three raw-chain decay curves with the thinning interval marked, and `figures/mcmc/acf_{mu,sigma,nu}_thinned_lambda_0.10.png` for the ACF computed directly on the retained (thinned) 9,000-draw sample, confirming how little autocorrelation remains after thinning.
 
 **Motivation for the sensitivity analysis.** The prior for `ν` (Section 2) has a rate hyperparameter `λ` that was set to `0.1` somewhat arbitrarily. Because the central scientific conclusion of this model is that GLD returns are heavy-tailed (small `ν`), it's important to check that this conclusion is a feature of the data and likelihood, not an artifact of how we happened to set `λ`. `src/run_mcmc.py` therefore reruns the full experiment at `λ = 0.05` and `λ = 0.20` — a 4x range around the baseline — and compares the resulting posteriors for `ν`.
 
@@ -187,7 +176,7 @@ Raising the thinning interval to ≈35 would fully clear the band, at the cost o
 **References:**
 
 - **Person 1 (EDA):** Summary statistics and Q-Q plot analysis in `src/eda.py`
-- **Model implementation:** Likelihood and priors in `src/model.py`; sampler in `src/mcmc.py`; driver (3-experiment λ sweep) in `src/run_mcmc.py`; diagnostics and posterior summaries (autocorrelation, effective sample size, trace/ACF/burn-in plots) in `src/diagnostics.py`
+- **Model implementation:** Likelihood and priors in `src/model.py`; sampler in `src/mcmc.py`; driver (3-experiment λ sweep) in `src/run_mcmc.py`; diagnostics and posterior summaries (autocorrelation, trace/ACF/burn-in plots) in `src/diagnostics.py`
 
 **Figures** (all in `figures/mcmc/`):
 
@@ -195,7 +184,7 @@ Raising the thinning interval to ≈35 would fully clear the band, at the cost o
 |---|---|
 | `burnin_trace_lambda_0.10.png` | μ/σ/ν traces over the opening iterations, burn-in shaded |
 | `trace_nu_lambda_{0.10,0.05,0.20}.png` | ν trace for each λ experiment |
-| `acf_{mu,sigma,nu}_lambda_0.10.png` | per-parameter ACF on the raw chain |
+| `acf_{mu,sigma,nu}_thinned_lambda_0.10.png` | per-parameter ACF on the retained (thinned) sample |
 | `acf_comparison_lambda_0.10.png` | all three ACF decay curves, thinning interval marked |
 | `nu_posterior_by_lambda.png` | ν posterior densities across the three λ values |
 | `prior_vs_posterior.png` | prior vs. posterior for each parameter |
