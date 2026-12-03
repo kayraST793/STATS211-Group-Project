@@ -36,6 +36,36 @@ FIGURES_DIR = PROJECT_DIR / "figures" / "eda"
 # Create the figures directory if needed
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
+# Time Series of Original GLD Prices------------------------
+
+# Load original GLD price data
+df = pd.read_csv(
+    DATA_DIR / "GLD.csv",
+    header=[0, 1],
+    index_col=0,
+    parse_dates=True
+)
+
+prices = pd.to_numeric(df["Close"].iloc[:, 0])
+
+# Plot original closing prices
+plt.figure(figsize=(12, 5))
+plt.plot(prices.index, prices, linewidth=0.8)
+
+plt.title("Time Series of GLD Adjusted Closing Prices")
+plt.xlabel("Date")
+plt.ylabel("Adjusted Closing Price (USD)")
+plt.tight_layout()
+
+plt.savefig(
+    FIGURES_DIR / "prices_time_series.png",
+    dpi=300
+)
+
+plt.show()
+plt.close()
+
+
 # Load daily log returns calculated in data_prep.py
 returns = pd.read_csv(
     DATA_DIR / "GLD_returns.csv",
@@ -171,7 +201,128 @@ Q-Q Plot Observations:
 
 
 # 6. Plot of the Residuals-----------------------------------
-# Plot the residuals once the Bayesian Student-t model
-# has been fitted (Person 2). Examine the residuals for systematic patterns,
-# changing volatility, and potential model misspecification.
+# Load baseline MCMC posterior samples
+draws = pd.read_csv(
+    PROJECT_DIR / "results" / "mcmc"
+    / "lambda_0.10" / "chain_1.csv"
+)
 
+# Estimate parameters using posterior means
+mu = draws["mu"].mean()
+sigma = draws["sigma"].mean()
+
+# Calculate residuals
+residuals = returns - mu
+z = residuals / sigma
+
+print("Mu:", mu)
+print("Sigma:", sigma)
+print("Minimum residual:", z.min())
+print("Maximum residual:", z.max())
+
+plt.figure(figsize=(12, 5))
+plt.plot(z.index, z, linewidth=0.8)
+plt.axhline(0, color="black", linestyle="--")
+
+plt.title("Scale-Standardized Residuals of Fitted Student-t Model")
+plt.xlabel("Date")
+plt.ylabel("Scale-Standardized Residual")
+plt.tight_layout()
+
+plt.savefig(
+    FIGURES_DIR / "residual_time_series.png",
+    dpi=300
+)
+
+plt.show()
+plt.close()
+
+"""
+Residual Plot Observations:
+- Residuals generally fluctuate around zero without an obvious trend.
+- The magnitude of residuals increases over time, particularly in 2026.
+- Periods of large fluctuations suggest volatility clustering.
+- Extreme negative residuals are more severe than positive residuals,
+  consistent with the negative skewness observed during EDA.
+- These observations suggest limitations in the Student-t model's
+  assumptions of independence, constant scale, and symmetry.
+- Consequently, the model may underestimate risk during periods of
+  high volatility and overestimate risk during calmer periods.
+"""
+
+
+# 7. Tail Probability Comparison---------------------------------
+
+from scipy.stats import t
+
+nu = draws["nu"].mean()
+
+for alpha in [0.05, 0.01]:
+
+    # Theoretical tail thresholds
+    lower = t.ppf(alpha, df=nu, loc=mu, scale=sigma)
+    upper = t.ppf(1 - alpha, df=nu, loc=mu, scale=sigma)
+
+    # Expected number of observations in each tail
+    expected = len(returns) * alpha
+
+    # Actual number of observations in each tail
+    observed_lower = (returns < lower).sum()
+    observed_upper = (returns > upper).sum()
+
+    print(f"\nTail Probability: {alpha:.0%}")
+    print(f"Lower threshold: {lower:.6f}")
+    print(f"Upper threshold: {upper:.6f}")
+    print(f"Expected per tail: {expected:.2f}")
+    print(f"Observed lower tail: {observed_lower}")
+    print(f"Observed upper tail: {observed_upper}")
+
+"""
+Tail Probability Comparison Observations:
+- At both the 5% and 1% probability levels, more observations
+  fall in the lower tail than expected under the fitted model.
+- Fewer observations fall in the upper tail than expected.
+- The unequal tail frequencies are consistent with the
+  negative skewness observed during EDA.
+- Although the Student-t distribution accommodates heavy tails,
+  its symmetry limits its ability to capture asymmetric returns.
+- The fitted model may underestimate the frequency of extreme
+  negative returns.
+- This is an in-sample comparison rather than a formal
+  goodness-of-fit test.
+"""
+
+
+# 8. Autocorrelation and Volatility Clustering-------------------------
+"""
+Autocorrelation analysis is used to assess the independence
+assumption of the Student-t model. The ACF of returns examines
+linear dependence across different lags, while the ACF of
+squared returns helps identify volatility clustering.
+
+Volatility clustering may indicate violations of the
+independence and constant scale assumptions of the model.
+"""
+from statsmodels.graphics.tsaplots import plot_acf
+
+# ACF of daily log returns
+fig, ax = plt.subplots(figsize=(8, 5))
+plot_acf(returns, lags=40, ax=ax, zero=False)
+ax.set_title("ACF of GLD Daily Log Returns")
+plt.tight_layout()
+plt.savefig(FIGURES_DIR / "returns_acf.png", dpi=300)
+plt.show()
+plt.close()
+
+# ACF of squared daily log returns
+fig, ax = plt.subplots(figsize=(8, 5))
+plot_acf(returns**2, lags=40, ax=ax, zero=False)
+ax.set_title("ACF of Squared GLD Daily Log Returns")
+plt.tight_layout()
+plt.savefig(FIGURES_DIR / "squared_returns_acf.png", dpi=300)
+plt.show()
+plt.close()
+
+# Lag-one autocorrelation
+print("Returns ACF:", returns.autocorr(lag=1))
+print("Squared Returns ACF:", (returns**2).autocorr(lag=1))
