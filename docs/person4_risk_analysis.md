@@ -211,15 +211,11 @@ Together, the two figures demonstrate both the similarity of the estimates acros
 
 The results demonstrate the importance of considering both VaR and ES when evaluating financial tail risk.
 
-VaR provides a loss threshold at a specified confidence level, while ES provides information about the expected severity of losses beyond that threshold.
+- VaR provides a loss threshold at a specified confidence level, while ES provides information about the expected severity of losses beyond that threshold. Under the baseline configuration, the estimated 99% VaR is approximately 3.597%, whereas the corresponding 99% ES is approximately 5.131%. This difference indicates that losses in the extreme tail may be substantially larger than the VaR threshold.
 
-Under the baseline configuration, the estimated 99% VaR is approximately 3.597%, whereas the corresponding 99% ES is approximately 5.131%.
+- For investors and risk managers, relying exclusively on VaR may therefore provide an incomplete picture of potential financial losses.
 
-This difference indicates that losses in the extreme tail may be substantially larger than the VaR threshold.
-
-For investors and risk managers, relying exclusively on VaR may therefore provide an incomplete picture of potential financial losses.
-
-Expected Shortfall offers a complementary measure by describing the average severity of losses conditional on outcomes falling beyond the VaR threshold.
+- Expected Shortfall offers a complementary measure by describing the average severity of losses conditional on outcomes falling beyond the VaR threshold.
 
 Consequently, considering both measures provides a more informative assessment of potential downside risk.
 
