@@ -84,9 +84,9 @@ Expected Shortfall measures the expected loss conditional on returns falling bel
 
 For each posterior draw $i$, Expected Shortfall is calculated as:
 
+
 $$
-\mathrm{ES}_{c,i}
-=
+\mathrm{ES}_{c,i} =
 -\mu_i
 +
 \sigma_i
