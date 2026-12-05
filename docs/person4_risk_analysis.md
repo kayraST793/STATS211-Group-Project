@@ -275,15 +275,15 @@ Convergence diagnostics and sampler validation are addressed separately in the g
 
 This analysis estimates VaR and ES at 95% and 99% risk confidence levels using posterior samples from the Bayesian Student-t model.
 
-Under the baseline prior configuration, estimated 95% VaR and ES are approximately 1.963% and 3.053%, respectively. At the 99% confidence level, the estimates increase to approximately 3.597% and 5.131%.
+- Under the baseline prior configuration, estimated 95% VaR and ES are approximately 1.963% and 3.053%, respectively. At the 99% confidence level, the estimates increase to approximately 3.597% and 5.131%.
 
-The resulting 95% Bayesian credible intervals quantify uncertainty in these financial risk estimates.
+- The resulting 95% Bayesian credible intervals quantify uncertainty in these financial risk estimates.
 
-The comparison across prior configurations indicates that the estimated risk measures are relatively stable under the tested changes in the prior rate.
+- The comparison across prior configurations indicates that the estimated risk measures are relatively stable under the tested changes in the prior rate.
 
-Furthermore, the results demonstrate that ES provides additional information about the severity of losses beyond the threshold identified by VaR.
+- The results demonstrate that ES provides additional information about the severity of losses beyond the threshold identified by VaR.
 
-However, the estimates remain conditional on the Student-t model assumptions, historical return data, and the quality of the supplied posterior samples.
+- The estimates remain conditional on the Student-t model assumptions, historical return data, and the quality of the supplied posterior samples.
 
 Overall, considering both VaR and ES provides a more comprehensive assessment of financial tail risk than relying on VaR alone.
 
