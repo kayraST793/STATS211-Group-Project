@@ -69,7 +69,7 @@ where $t_{\nu_i}^{-1}(\alpha)$ is the lower-tail quantile of the standard Studen
 Using a positive loss convention, VaR is calculated as:
 
 $$
-\operatorname{VaR}_{c,i}=-q_{\alpha,i}
+\mathrm{VaR}_{c,i}=-q_{\alpha,i}
 $$
 
 The calculation is performed at:
@@ -86,7 +86,7 @@ Expected Shortfall measures the expected loss conditional on returns falling bel
 For each posterior draw $i$, Expected Shortfall is calculated as:
 
 $$
-\operatorname{ES}_{c,i}
+\mathrm{ES}_{c,i}
 =
 -\mu_i
 +
