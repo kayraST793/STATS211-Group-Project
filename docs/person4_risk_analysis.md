@@ -59,9 +59,7 @@ $$
 For each posterior parameter draw $i$, the lower-tail return quantile is:
 
 $$
-q_{\alpha,i}
-=
-\mu_i+\sigma_i t_{\nu_i}^{-1}(\alpha)
+q_{\alpha,i} = \mu_i + \sigma_i t_{\nu_i}^{-1}(\alpha)
 $$
 
 where $t_{\nu_i}^{-1}(\alpha)$ is the lower-tail quantile of the standard Student-t distribution.
