@@ -81,6 +81,7 @@ A higher VaR indicates a larger potential loss threshold at the specified confid
 
 Expected Shortfall measures the expected loss conditional on returns falling below the VaR return threshold.
 
+
 For each posterior draw $i$, Expected Shortfall is calculated as:
 
 $$
