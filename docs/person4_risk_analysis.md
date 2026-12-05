@@ -84,15 +84,17 @@ Expected Shortfall measures the expected loss conditional on returns falling bel
 
 For each posterior draw $i$, Expected Shortfall is calculated as:
 
-
-$$\mathrm{ES}_{c,i} =
+$$
+\mathrm{ES}_{c,i}
+=
 -\mu_i
 +
 \sigma_i
 \left(
 \frac{\nu_i+a_i^2}{\nu_i-1}
 \right)
-\frac{f_{\nu_i}(a_i)}{\alpha}$$
+\frac{f_{\nu_i}(a_i)}{\alpha}
+$$
 
 where:
 
