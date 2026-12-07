@@ -1,38 +1,140 @@
 # Person 3 — MCMC Convergence Diagnostics and Posterior Analysis
 
-## 1. Objective and relationship to the existing group work
+## 1. Objective and Relationship to the Group Project
 
-This section evaluates the convergence and mixing of the Metropolis-within-Gibbs sampler used to estimate the Bayesian Student-t model for GLD daily log returns. It complements Person 2's model and sampler methodology and supplies the posterior parameter summaries used to interpret the fitted model.
+The objective of this section is to assess the convergence and mixing of the Bayesian Student-t model used to analyze GLD daily log returns. It complements Person 2's model and sampler implementation by independently rerunning the model with multiple MCMC chains, evaluating convergence diagnostics, summarizing posterior parameter estimates, and examining prior sensitivity.
 
-The convergence analysis uses an independent four-chain rerun of the group's Bayesian Student-t model. The rerun follows the same likelihood, prior distributions, and Metropolis-within-Gibbs update scheme, while retaining all post-burn-in draws without thinning. This allows convergence and mixing to be assessed across multiple independently initialized chains.
+Person 3's analysis consists of four independent chains for each prior configuration. The chains target the same marginal Student-t posterior distribution as Person 2's implementation but are run separately and stored in their own output directory. This allows the convergence and mixing of the independently generated samples to be evaluated without overwriting the original MCMC results used in Person 4's risk analysis.
 
-## 2. Model and sampling setup
+The analysis also includes an additional comparison of Value at Risk (VaR) and Expected Shortfall (ES) estimates calculated from Person 3's posterior draws against Person 4's existing results.
 
-The return model is
+## 2. Model and Sampling Methodology
 
-$$
-r_t \mid \mu,\sigma,\nu \overset{iid}{\sim} t_\nu(\mu,\sigma),
-$$
+### 2.1 Student-t Return Model
 
-where \(\mu\) is the location, \(\sigma>0\) is the Student-t scale, and \(\nu>2\) is the degrees of freedom. The baseline priors follow Person 2:
+The daily log returns are modeled as independent and identically distributed observations from a Student-t location-scale distribution:
 
-\[
-\mu\sim N(0,10^2),\qquad
-\sigma\sim\operatorname{HalfNormal}(10),\qquad
-\nu=2+\operatorname{Exponential}(\lambda=0.10).
-\]
+$r_t \mid \mu,\sigma,\nu \overset{iid}{\sim} t_\nu(\mu,\sigma),$
 
-The sampler uses a Metropolis-within-Gibbs scheme, updating \(\mu\), \(\sigma\), and \(\nu\) sequentially. Each parameter is updated using a Metropolis-Hastings step conditional on the current values of the other parameters. The \(\sigma\) and shifted-\(\nu\) proposals are made on log scales, with their corresponding Jacobian terms included in the acceptance ratios. The \(\sigma\) and shifted-\(\nu\) proposals are made on log scales, with their corresponding Jacobian terms included in the acceptance ratios. Proposal step sizes are adapted every 50 iterations during burn-in toward an acceptance target of 0.44; adaptation is stopped after burn-in.
+where:
 
-For each prior configuration, four independent chains were run from dispersed starting values. Each chain used 15,000 sweeps, with the first 3,000 discarded as burn-in, leaving 12,000 retained draws per chain (48,000 draws per configuration). No thinning was applied to the new diagnostic runs; autocorrelation is instead reflected in the ESS estimates. The same setup was used for \(\lambda=0.05,0.10,0.20\).
+- $\mu$ is the location parameter;
+- $\sigma>0$ is the scale parameter;
+- $\nu>2$ is the degrees-of-freedom parameter.
 
-A further prior check used a more concentrated but still weakly informative pair of priors, \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), with \(\lambda=0.10\) unchanged. This provides a direct check that the posterior is not an artifact of the extremely diffuse location and scale prior scales in the baseline specification.
+The likelihood is:
 
-## 3. Convergence diagnostics
+$L(\mu,\sigma,\nu) = \prod_{t=1}^{n} \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\sigma} \left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right]^{-\frac{\nu+1}{2}}.$
 
-### 3.1 Trace plots
+Equivalently, the log-likelihood is:
 
-The baseline trace plots for \(\mu\), \(\sigma\), and \(\nu\) overlay all four independent chains. The chains overlap and fluctuate around stable posterior regions, with no sustained drift or separation between chains visible in the retained draws.
+$\log L(\mu,\sigma,\nu) = n\left[ \log\Gamma\left(\frac{\nu+1}{2}\right) - \log\Gamma\left(\frac{\nu}{2}\right) - \frac{1}{2}\log(\nu\pi) - \log\sigma \right] - \frac{\nu+1}{2} \sum_{t=1}^{n} \log\left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right].$
+
+The model uses the same baseline prior specifications as Person 2:
+
+$\mu\sim N(0,10^2),$
+
+$\sigma\sim\operatorname{HalfNormal}(10),$
+
+$\nu=2+\operatorname{Exponential}(\lambda=0.10).$
+
+The prior for $\nu$ is shifted by 2 to ensure that the degrees of freedom remain greater than 2, giving the Student-t distribution a finite variance.
+
+The prior sensitivity analysis also considers $\lambda=0.05$ and $\lambda=0.20$. An additional configuration uses more concentrated priors for the location and scale parameters:
+
+$\mu\sim N(0,0.02^2), \qquad \sigma\sim\operatorname{HalfNormal}(0.03),$
+
+while retaining $\lambda=0.10$ for the degrees-of-freedom prior.
+
+### 2.2 Relationship to the Normal-Gamma Representation
+
+The Student-t distribution can also be represented as a Normal-Gamma scale mixture:
+
+$r_t\mid\mu,\sigma,w_t \sim N\left(\mu,\frac{\sigma^2}{w_t}\right),$
+
+$w_t\sim \operatorname{Gamma}\left(\frac{\nu}{2},\frac{\nu}{2}\right),$
+
+where the Gamma distribution uses the shape-rate parameterization.
+
+Integrating out the latent precision variable $w_t$ produces the marginal Student-t distribution used in this analysis.
+
+The implementation evaluates the marginal Student-t likelihood directly. It does not explicitly sample the latent precision variables. Thus, the model uses the marginal form of the Normal-Gamma representation rather than implementing an augmented sampler with additional latent-variable updates.
+
+### 2.3 Metropolis-within-Gibbs Sampling
+
+The posterior distribution is proportional to the likelihood multiplied by the three prior densities:
+
+$p(\mu,\sigma,\nu\mid r) \propto L(\mu,\sigma,\nu) p(\mu)p(\sigma)p(\nu).$
+
+The posterior conditionals do not have convenient standard forms for direct sampling. Therefore, the sampler uses Metropolis-within-Gibbs, performing three sequential Metropolis-Hastings updates in each iteration:
+
+1. Update $\mu$ conditional on the current values of $\sigma$ and $\nu$.
+2. Update $\sigma$ conditional on the newly updated $\mu$ and current $\nu$.
+3. Update $\nu$ conditional on the newly updated $\mu$ and $\sigma$.
+
+The proposal mechanisms are:
+
+**Location parameter ($\mu$):**
+
+A symmetric random-walk proposal is used:
+
+$\mu'=\mu+\epsilon_\mu, \qquad \epsilon_\mu\sim N(0,s_\mu^2).$
+
+Because the proposal is symmetric, no proposal-density correction is required.
+
+**Scale parameter ($\sigma$):**
+
+A log-scale random-walk proposal is used:
+
+$\sigma'=\sigma\exp(\epsilon_\sigma), \qquad \epsilon_\sigma\sim N(0,s_\sigma^2).$
+
+This transformation ensures that the proposed scale remains positive. The acceptance ratio includes the Jacobian correction:
+
+$\log\left(\frac{\sigma'}{\sigma}\right).$
+
+**Degrees-of-freedom parameter ($\nu$):**
+
+A shifted-log random-walk proposal is used:
+
+$\nu'=2+(\nu-2)\exp(\epsilon_\nu), \qquad \epsilon_\nu\sim N(0,s_\nu^2).$
+
+This ensures that the proposed degrees of freedom remain greater than 2. The corresponding Jacobian correction is:
+
+$\log\left(\frac{\nu'-2}{\nu-2}\right).$
+
+Proposal step sizes are adapted every 50 iterations during burn-in. The adaptation procedure increases or decreases the step sizes according to whether the observed acceptance rate in the preceding window is above or below the target of 0.44. Adaptation stops after burn-in, so the retained posterior sampling uses fixed proposal step sizes.
+
+### 2.4 Chain Configuration
+
+Four independent chains were run for each of the following configurations:
+
+- $\lambda=0.05$
+- $\lambda=0.10$ (baseline)
+- $\lambda=0.20$
+- Tighter priors for $\mu$ and $\sigma$, with $\lambda=0.10$
+
+Each chain used:
+
+| Setting | Value |
+|---|---:|
+| Total iterations | 15,000 |
+| Burn-in iterations | 3,000 |
+| Retained iterations per chain | 12,000 |
+| Number of chains per configuration | 4 |
+| Total retained draws per configuration | 48,000 |
+| Thinning | None |
+
+The chains were initialized using dispersed starting values and different random-number generator seeds. No thinning was applied. Dependence between successive retained draws is instead accounted for through autocorrelation and effective sample size diagnostics.
+
+## 3. MCMC Convergence Diagnostics
+
+### 3.1 Trace Plots
+
+Trace plots were generated for the baseline configuration ($\lambda=0.10$), overlaying the four independently initialized chains for each parameter.
+
+The chains fluctuate around similar posterior regions, without sustained drift or clear separation between chains in the retained samples. This provides visual evidence that the chains explore similar regions of the posterior distribution.
+
+**Figure 1. Baseline trace plots**
 
 ![Trace plot for mu](../figures/person3/trace_mu_lambda_0.10_rebuilt.png)
 
@@ -40,17 +142,23 @@ The baseline trace plots for \(\mu\), \(\sigma\), and \(\nu\) overlay all four i
 
 ![Trace plot for nu](../figures/person3/trace_nu_lambda_0.10_rebuilt.png)
 
-### 3.2 Autocorrelation
+### 3.2 Autocorrelation Analysis
 
-The baseline autocorrelation functions show that successive retained iterations are still correlated, especially for \(\sigma\) and \(\nu\). Average within-chain ACF values are:
+Although the chains explore similar posterior regions, successive retained draws are not independent. Autocorrelation is particularly noticeable for $\sigma$ and $\nu$.
+
+The following table reports the average within-chain autocorrelation across the four baseline chains:
 
 | Parameter | Lag 1 | Lag 5 | Lag 20 |
 |---|---:|---:|---:|
-| \(\mu\) | 0.639 | 0.107 | 0.001 |
-| \(\sigma\) | 0.811 | 0.430 | 0.055 |
-| \(\nu\) | 0.805 | 0.421 | 0.060 |
+| $\mu$ | 0.6313 | 0.0972 | -0.0069 |
+| $\sigma$ | 0.8119 | 0.4328 | 0.0502 |
+| $\nu$ | 0.8068 | 0.4272 | 0.0483 |
 
-This is consistent with the group's earlier observation that random-walk Metropolis draws remain autocorrelated and that thinning by 20 does not necessarily remove all dependence. The new analysis retains all draws and accounts for dependence through effective sample size instead of treating the 48,000 draws as independent.
+The location parameter exhibits faster autocorrelation decay than the scale and degrees-of-freedom parameters. The latter two retain more dependence between successive iterations.
+
+This demonstrates why the 48,000 retained draws should not be treated as 48,000 independent observations. Effective sample size is used to account for the dependence between MCMC draws.
+
+**Figure 2. Baseline autocorrelation plots**
 
 ![ACF plot for mu](../figures/person3/acf_mu_lambda_0.10_rebuilt.png)
 
@@ -58,91 +166,167 @@ This is consistent with the group's earlier observation that random-walk Metropo
 
 ![ACF plot for nu](../figures/person3/acf_nu_lambda_0.10_rebuilt.png)
 
-### 3.3 Split-R-hat and effective sample size
+### 3.3 Split-R-hat and Effective Sample Size
 
-Split-\(\hat R\) compares within-chain and between-chain variation after splitting each chain into two halves. Values close to 1 indicate that the chains have mixed to similar distributions. The ESS values below use an autocorrelation-based initial-positive-sequence estimate; they are estimates of the number of independent draws represented by the correlated samples, not the raw number of saved iterations.
+Split-$\hat R$ compares within-chain variation with between-chain variation after splitting each chain into two halves. Values close to 1 indicate that the split chains have similar distributions.
 
-**Baseline configuration (\(\lambda=0.10\)):**
+Effective sample size (ESS) estimates the number of independent draws represented by the autocorrelated samples.
 
-| Parameter | Split-\(\hat R\) | ESS | Retained draws |
+For the baseline configuration ($\lambda=0.10$), the results are:
+
+| Parameter | Split-$\hat R$ | ESS | Retained draws |
 |---|---:|---:|---:|
-| \(\mu\) | 1.0001 | 10921 | 48,000 |
-| \(\sigma\) | 1.0010 | 4097 | 48,000 |
-| \(\nu\) | 1.0006 | 4169 | 48,000 |
+| $\mu$ | 1.00023 | 11,042 | 48,000 |
+| $\sigma$ | 1.00092 | 3,849 | 48,000 |
+| $\nu$ | 1.00041 | 3,908 | 48,000 |
 
-All baseline split-\(\hat R\) values are below 1.01, indicating good agreement between the four chains. The ESS values are lower than the raw draw count, particularly for \(\sigma\) and \(\nu\), confirming that autocorrelation reduces the amount of independent information in the samples.
+All baseline split-$\hat R$ values are below 1.01, indicating strong agreement between the four chains under this diagnostic.
 
-Across all four prior configurations (three \(\lambda\) settings and the tighter location/scale priors), split-\(\hat R\) values were also below 1.01. The minimum and maximum split-\(\hat R\) values across these configurations were 1.0001 and 1.0026, respectively.
+The ESS values are substantially lower than the raw number of retained draws, particularly for $\sigma$ and $\nu$. This is consistent with the autocorrelation analysis.
 
-### 3.4 Acceptance rates and convergence issues
+Across all four configurations, the maximum split-$\hat R$ was approximately 1.00164. All reported values were below 1.01.
 
-Acceptance rates are recorded separately for each parameter, chain, and prior configuration. The target of 0.44 is used as a burn-in tuning heuristic rather than a strict convergence criterion. The retained-period acceptance rates are examined to assess the efficiency of the random-walk proposals. Acceptance rates alone do not establish convergence. The main efficiency limitation is autocorrelation in the \(\sigma\) and \(\nu\) random walks, rather than evidence of between-chain non-convergence.
+The implementation uses classical split-$\hat R$ and a custom autocorrelation-based initial-positive-sequence ESS approximation. These are not rank-normalized split-$\hat R$ or ArviZ bulk and tail ESS estimates.
 
-The diagnostics therefore support using the retained draws for posterior summaries. They do not prove that the model is correctly specified, that the return observations are independent, or that the sampler explores every possible posterior feature. In particular, convergence of the parameter sampler is distinct from the iid and constant-volatility assumptions of the return model.
+### 3.4 Acceptance Rates
 
-## 4. Posterior distributions and credible intervals
+Acceptance rates were recorded separately for each parameter, chain, and prior configuration.
 
-The following table reports the baseline posterior mean, median, standard deviation, and equal-tailed 95% credible interval. The interval is the 2.5th to 97.5th percentile of the pooled retained draws.
+Across the retained sampling periods, the observed acceptance rates ranged from approximately 35.18% to 53.73%.
 
-| Parameter | Mean | Median | Posterior SD | 95% credible interval |
+The target acceptance rate of 0.44 was used as a tuning heuristic during burn-in, rather than as a strict convergence criterion. Acceptance rates provide information about proposal efficiency, but they do not independently establish convergence.
+
+The main efficiency limitation is the remaining autocorrelation in the scale and degrees-of-freedom parameters. The low split-$\hat R$ values indicate good agreement between chains, while the ESS results show that the effective amount of independent information is smaller than the raw draw count.
+
+### 3.5 Interpretation of Convergence Results
+
+Taken together, the trace plots, autocorrelation analysis, split-$\hat R$ values, and ESS estimates support the use of the retained Person 3 draws for posterior summaries.
+
+However, these diagnostics assess numerical sampling behavior. They do not prove that the statistical model is correctly specified, that the return observations are independent, or that the sampler explores every possible feature of the posterior distribution.
+
+## 4. Posterior Parameter Estimates
+
+The following table reports the posterior mean, median, standard deviation, and equal-tailed 95% credible interval for the baseline configuration ($\lambda=0.10$).
+
+All statistics are calculated from the pooled 48,000 retained draws across the four chains.
+
+| Parameter | Mean | Median | Posterior SD | 95% Credible Interval |
 |---|---:|---:|---:|---:|
-| \(\mu\) | 0.001586 | 0.001590 | 0.000426 | [0.000751, 0.002415] |
-| \(\sigma\) | 0.009891 | 0.009890 | 0.000475 | [0.008975, 0.010843] |
-| \(\nu\) | 4.0247 | 3.9545 | 0.6725 | [2.9498, 5.5646] |
+| $\mu$ | 0.001585 | 0.001590 | 0.000431 | [0.000729, 0.002423] |
+| $\sigma$ | 0.009897 | 0.009890 | 0.000472 | [0.008981, 0.010843] |
+| $\nu$ | 4.0324 | 3.9545 | 0.6566 | [2.9701, 5.5174] |
 
-### Interpretation
+The credible intervals are calculated from the 2.5th and 97.5th percentiles of the pooled posterior draws.
 
-- **Location (\(\mu\)).** The posterior median is approximately 0.001587, or about 0.159% in daily log-return units. Its 95% credible interval is positive. This is the model's location parameter, not a guarantee of a positive future return on any particular day.
-- **Scale (\(\sigma\)).** The posterior median is approximately 0.009879. This is the Student-t scale parameter, not the standard deviation. Since \(\nu>2\), the Student-t standard deviation is \(\sigma\sqrt{\nu/(\nu-2)}\); at the posterior medians this is approximately 0.01408 (about 1.41% per day).
-- **Degrees of freedom (\(\nu\)).** The posterior median is approximately 3.94, and the 95% interval is well below values associated with a near-Normal tail in most of its range. This supports substantial heavy-tailed behavior. Since the interval includes values both below and above 4, the data leave uncertainty about whether the Student-t distribution's theoretical fourth moment (which exists only when \(\nu>4\)) is finite.
+### 4.1 Location Parameter ($\mu$)
 
-The posterior density plots for each parameter across prior settings are saved in ![Posterior sensitivity for mu](../figures/person3/posterior_mu_sensitivity_rebuilt.png)
+The posterior median of $\mu$ is approximately 0.001590, equivalent to about 0.159% in daily log-return units.
+
+The 95% credible interval is entirely positive:
+
+$[0.000729,\ 0.002423].$
+
+Under the fitted model, this indicates that the posterior location is positive. It does not imply that every future daily return will be positive.
+
+### 4.2 Scale Parameter ($\sigma$)
+
+The posterior median of the Student-t scale parameter is approximately 0.009890, or about 0.989% in daily return units.
+
+Importantly, $\sigma$ is the scale parameter, not the standard deviation of the Student-t distribution.
+
+Since $\nu>2$, the theoretical standard deviation is:
+
+$\operatorname{SD}(r_t\mid\mu,\sigma,\nu) = \sigma\sqrt{\frac{\nu}{\nu-2}}.$
+
+Substituting the posterior medians of $\sigma$ and $\nu$ gives an approximate model-implied standard deviation of 0.01407, or 1.407% per day.
+
+This is a plug-in calculation using the posterior medians, rather than a separate posterior summary of the standard deviation.
+
+### 4.3 Degrees of Freedom ($\nu$)
+
+The posterior median of $\nu$ is approximately 3.9545, with a 95% credible interval of:
+
+$[2.9701,\ 5.5174].$
+
+The relatively low degrees-of-freedom estimate indicates substantial heavy-tailed behavior compared with a Normal distribution.
+
+The interval includes values both below and above 4. For a Student-t distribution, the fourth moment is finite only when $\nu>4$. Therefore, the posterior still reflects uncertainty about whether the theoretical fourth moment exists.
+
+**Figure 3. Posterior distributions under alternative prior configurations**
+
+![Posterior sensitivity for mu](../figures/person3/posterior_mu_sensitivity_rebuilt.png)
 
 ![Posterior sensitivity for sigma](../figures/person3/posterior_sigma_sensitivity_rebuilt.png)
 
-![Posterior sensitivity for nu](../figures/person3/posterior_nu_sensitivity_rebuilt.png).
+![Posterior sensitivity for nu](../figures/person3/posterior_nu_sensitivity_rebuilt.png)
 
-## 5. Prior sensitivity analysis
+## 5. Prior Sensitivity Analysis
 
-### 5.1 Alternative exponential rates for \(\nu\)
+### 5.1 Alternative Exponential Rates for $\nu$
 
-The group already proposed three values for the shifted-exponential prior rate: \(\lambda=0.05,0.10,0.20\). The four-chain reruns give the following posterior medians and 95% credible intervals:
+The first sensitivity analysis examines three values of the shifted-exponential prior rate:
 
-| Prior rate | Parameter | Median | 95% credible interval |
+$\lambda\in\{0.05,\ 0.10,\ 0.20\}.$
+
+Each configuration contains four chains and 48,000 retained draws.
+
+The resulting posterior medians and 95% credible intervals are:
+
+| Prior rate | Parameter | Median | 95% Credible Interval |
 |---:|---|---:|---:|
-| 0.05 | mu | 0.001590 | [0.000756, 0.002424] |
-| 0.05 | sigma | 0.009882 | [0.009001, 0.010819] |
-| 0.05 | nu | 3.9547 | [2.9817, 5.5064] |
-| 0.10 | mu | 0.001590 | [0.000729, 0.002423] |
-| 0.10 | sigma | 0.009890 | [0.008981, 0.010843] |
-| 0.10 | nu | 3.9545 | [2.9701, 5.5174] |
-| 0.20 | mu | 0.001592 | [0.000739, 0.002440] |
-| 0.20 | sigma | 0.009844 | [0.008960, 0.010807] |
-| 0.20 | nu | 3.8855 | [2.9360, 5.4087] |
+| 0.05 | $\mu$ | 0.001588 | [0.000740, 0.002423] |
+| 0.05 | $\sigma$ | 0.009891 | [0.008988, 0.010842] |
+| 0.05 | $\nu$ | 3.9605 | [2.9770, 5.5590] |
+| 0.10 | $\mu$ | 0.001590 | [0.000729, 0.002423] |
+| 0.10 | $\sigma$ | 0.009890 | [0.008981, 0.010843] |
+| 0.10 | $\nu$ | 3.9545 | [2.9701, 5.5174] |
+| 0.20 | $\mu$ | 0.001594 | [0.000753, 0.002430] |
+| 0.20 | $\sigma$ | 0.009841 | [0.008951, 0.010798] |
+| 0.20 | $\nu$ | 3.8843 | [2.9345, 5.3753] |
 
-The posterior distributions overlap substantially across the three rate settings. The posterior median of \(\nu\) moves only from 3.885 to 3.955. The conclusion that the fitted returns are heavy-tailed is therefore not sensitive to this tested range of the exponential rate.
+The posterior distributions overlap substantially across the three prior-rate settings.
 
-### 5.2 More concentrated location and scale priors
+The posterior median of $\nu$ changes only modestly, from approximately 3.8843 to 3.9605. The location and scale estimates also remain similar.
 
-The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely diffuse relative to the scale of daily log returns (sample SD~0.0139). As an additional check, we used \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), retaining the baseline \(\nu\) prior. The resulting posterior distributions are very similar, suggesting that the main conclusions are robust to this change in prior scale. The alternative-prior results were:
+These results suggest that the conclusion of heavy-tailed behavior is robust to the three tested values of the exponential prior rate. This conclusion is limited to the prior configurations examined and does not establish robustness to every possible prior specification.
 
-| Parameter | Median under baseline priors | Median under tighter priors | Tighter-prior 95% credible interval |
+### 5.2 More Concentrated Priors for $\mu$ and $\sigma$
+
+The baseline location and scale priors have standard deviation and scale parameters of 10, respectively. These are extremely diffuse relative to the observed daily return scale.
+
+For comparison, a more concentrated prior configuration was tested:
+
+$\mu\sim N(0,0.02^2),$
+
+$\sigma\sim\operatorname{HalfNormal}(0.03),$
+
+with the baseline $\nu$ prior unchanged.
+
+The resulting posterior medians and credible intervals are:
+
+| Parameter | Baseline Median | Tighter-Prior Median | Tighter-Prior 95% Credible Interval |
 |---|---:|---:|---:|
-| mu | 0.001587 | 0.001574 | [0.000737, 0.002423] |
-| sigma | 0.009879 | 0.009884 | [0.008979, 0.010806] |
-| nu | 3.9375 | 3.9376 | [2.9641, 5.4463] |
+| $\mu$ | 0.001590 | 0.001574 | [0.000737, 0.002423] |
+| $\sigma$ | 0.009890 | 0.009884 | [0.008979, 0.010806] |
+| $\nu$ | 3.9545 | 3.9376 | [2.9641, 5.4463] |
 
-The posterior medians and intervals are essentially unchanged under the more concentrated priors, indicating that the likelihood is informative enough for these data to dominate the tested prior scales. This is a limited sensitivity analysis: it tests the stated prior families and scales, not every possible prior family or model specification.
+The posterior medians and intervals remain very similar under the more concentrated priors.
 
-### 5.3 Additional Analysis: Comparison of Posterior Risk Estimates Across MCMC Runs
+This suggests that the posterior estimates are not materially affected by the tested changes in the location and scale prior scales. However, this is a limited sensitivity analysis and does not rule out sensitivity to alternative prior families or model specifications.
 
-As an additional validation exercise, VaR and ES were independently calculated using the four-chain posterior samples generated in Person 3's analysis.
+### 5.3 Additional Analysis: Comparison of Posterior Risk Estimates
 
-The same Student-t risk formulas and positive-loss convention used in Person 4's analysis were applied. For each prior configuration (\(\lambda=0.05, 0.10, 0.20\)), the four chains were pooled, providing 48,000 retained draws per configuration. The resulting posterior risk estimates were compared with Person 4's results, which were calculated using 9,000 retained draws from Person 2's original MCMC implementation.
+As an additional numerical consistency check, Person 3 independently calculated VaR and ES using the four-chain posterior samples generated in this analysis.
 
-**Comparison of posterior mean risk estimates (%)**
+The same Student-t risk formulas and positive-loss convention used by Person 4 were applied.
 
-| Prior | Risk Measure | Person 3 | Person 4 |
+For each prior-rate configuration, Person 3 pooled 48,000 retained draws from four independent chains. Person 4's existing analysis used 9,000 retained draws per configuration from the original MCMC implementation.
+
+The comparison of posterior mean risk estimates is:
+
+**Table: Comparison of posterior mean VaR and ES estimates (%)**
+
+| Prior rate | Risk Measure | Person 3 | Person 4 |
 |---|---|---:|---:|
 | 0.05 | VaR 95% | 1.961 | 1.963 |
 | 0.05 | ES 95% | 3.048 | 3.052 |
@@ -157,27 +341,87 @@ The same Student-t risk formulas and positive-loss convention used in Person 4's
 | 0.20 | VaR 99% | 3.616 | 3.614 |
 | 0.20 | ES 99% | 5.183 | 5.172 |
 
-The results show close agreement between the two independent sampling runs. The largest absolute difference in posterior mean estimates is approximately 0.011 percentage points, observed for 99% ES under \(\lambda=0.20\).
+The two analyses produce very similar posterior mean risk estimates.
 
-The corresponding 95% Bayesian credible intervals also overlap substantially across all prior configurations and risk measures. This indicates that the two sampling runs produce similar posterior risk distributions, despite differences in the number of retained draws and sampling implementation.
+The largest absolute difference is approximately 0.0111 percentage points, observed for 99% ES under $\lambda=0.20$. The largest relative difference is approximately 0.215%.
 
-Overall, this comparison provides additional evidence of numerical consistency between the independently generated posterior samples. It complements the convergence diagnostics by examining whether separate MCMC runs targeting the same model lead to similar financial risk estimates. However, agreement between the estimates does not independently establish convergence of Person 4's original samples or validate the model assumptions.
+The corresponding 95% credible intervals also overlap substantially across all three prior configurations and both risk confidence levels.
 
-## 6. Overall conclusion
+This agreement provides additional evidence of numerical consistency between the independently generated posterior samples. It is useful as a cross-check because the two analyses use separate sampling runs and different numbers of retained draws.
 
-The four-chain diagnostics show good agreement between chains: split-\(\hat R\) is below 1.01 for all reported configurations. The posterior draws nevertheless exhibit autocorrelation, particularly for \(\sigma\) and \(\nu\), so effective sample size is materially lower than the raw number of retained iterations.
+However, agreement between the two sets of estimates does not independently establish convergence of Person 4's original chain or validate the statistical model itself. The convergence diagnostics reported in this section apply to Person 3's four-chain samples.
 
-Under the baseline model, the posterior places the location near 0.00159, the Student-t scale near 0.00988, and the degrees of freedom near 3.94. The estimated degrees of freedom support a heavy-tailed return distribution. The posterior conclusions are stable across the three tested exponential rates for \(\nu\) and the additional more concentrated priors for \(\mu\) and \(\sigma\).
+## 6. Overall Conclusion and Model Limitations
 
-These diagnostics assess numerical sampling convergence, not the adequacy of the iid Student-t model. Person 1's EDA identified negative skewness and autocorrelation in squared returns, suggesting volatility clustering. The symmetric, constant-scale Student-t model does not explicitly capture these features. Person 3 conducts an independent four-chain rerun of the Student-t model to assess convergence, mixing, and prior sensitivity. These diagnostic chains are stored separately from the original MCMC outputs used by Person 4 for the VaR and ES calculations. The two analyses use the same model specification but different sampling configurations.
+The four-chain analysis provides evidence of good numerical agreement between chains. All reported split-$\hat R$ values are below 1.01, with a maximum of approximately 1.00164 across the four prior configurations.
 
-## 7. Files and reproducibility
+Nevertheless, the retained samples exhibit autocorrelation, particularly for $\sigma$ and $\nu$. The effective sample sizes are therefore considerably smaller than the raw number of retained iterations.
 
-- `person3_methodology.md` — this report section.
-- `src/person3_run_chains.py` — generates four independent chains for each prior configuration and records retained-period acceptance rates.
-- `src/person3_diagnostics.py` — calculates posterior summaries, classical split-R-hat, autocorrelation-based ESS, and generates trace, ACF, and posterior sensitivity plots.
-- `data/GLD_returns.csv` — the 753-observation return series.
-- `results/person3/` — retained chain draws, posterior summaries, diagnostic summaries, and acceptance-rate results.
-- `figures/person3/` — trace plots, autocorrelation plots, and posterior sensitivity plots.
+Under the baseline configuration, the posterior medians are approximately:
 
-Each configuration uses four independent chains, with 15,000 iterations per chain and 3,000 burn-in iterations, leaving 12,000 retained draws per chain. No thinning is applied. The Person 3 outputs are stored separately to avoid overwriting other group members' results.
+- $\mu=0.001590$
+- $\sigma=0.009890$
+- $\nu=3.9545$
+
+The estimated degrees of freedom support a heavy-tailed return distribution. The posterior conclusions remain similar across the three tested exponential prior rates and the additional more concentrated location and scale priors.
+
+The independent VaR and ES calculations also produce results close to Person 4's estimates, providing an additional numerical consistency check.
+
+Several model limitations remain important:
+
+1. **Symmetry:** The Student-t distribution used here is symmetric, whereas Person 1's exploratory analysis identified negative skewness in the observed returns. The model therefore does not explicitly capture asymmetric tail behavior.
+
+2. **Constant volatility:** The model assumes a single scale parameter throughout the observation period. Person 1's analysis found positive autocorrelation in squared returns, suggesting volatility clustering that is not explicitly represented by the iid Student-t specification.
+
+3. **Independence:** The model assumes that daily returns are independent and identically distributed. Low autocorrelation in raw returns alone does not establish independence.
+
+4. **Model uncertainty:** Convergence diagnostics evaluate the numerical behavior of the MCMC sampler, not whether the Student-t model is the best description of the underlying financial return process.
+
+Overall, the diagnostics support using Person 3's retained posterior samples for parameter summaries and the additional risk comparison. The conclusions should still be interpreted conditional on the assumptions and limitations of the fitted Student-t model.
+
+## 7. Files and Reproducibility
+
+The Person 3 analysis is implemented in the following files:
+
+**Source code**
+
+- `src/person3_run_chains.py` — runs the four independent chains for each prior configuration and records retained-period acceptance rates.
+- `src/person3_diagnostics.py` — calculates posterior summaries, classical split-$\hat R$, autocorrelation-based ESS, and generates trace, ACF, and posterior sensitivity plots.
+- `src/person3_risk_comparison.py` — calculates VaR and ES from Person 3's posterior draws and compares the results with Person 4's existing risk summaries.
+
+**Input data**
+
+- `data/GLD_returns.csv` — contains 753 daily log-return observations.
+
+**Posterior chain outputs**
+
+The four-chain samples are stored in `results/person3/`:
+
+- `lambda_0.05_chain_1.csv` through `lambda_0.05_chain_4.csv`
+- `lambda_0.10_chain_1.csv` through `lambda_0.10_chain_4.csv`
+- `lambda_0.20_chain_1.csv` through `lambda_0.20_chain_4.csv`
+- `tighter_prior_chain_1.csv` through `tighter_prior_chain_4.csv`
+
+Each chain file contains 12,000 retained posterior draws with columns `mu`, `sigma`, and `nu`.
+
+**Diagnostic and posterior summary outputs**
+
+- `results/person3/person3_acceptance_rates.csv`
+- `results/person3/person3_diagnostics_rebuilt.csv`
+- `results/person3/person3_posterior_summary_rebuilt.csv`
+
+**Risk comparison outputs**
+
+- `results/risk_analysis/person3_risk_summary.csv`
+- `results/risk_analysis/person3_vs_person4_risk_comparison.csv`
+
+**Figures**
+
+The trace plots, autocorrelation plots, and posterior sensitivity plots are stored in `figures/person3/`.
+
+To reproduce the Person 3 analysis from the repository root, run:
+
+```bash
+python3 src/person3_run_chains.py
+python3 src/person3_diagnostics.py
+python3 src/person3_risk_comparison.py
