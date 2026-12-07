@@ -134,6 +134,35 @@ The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely 
 
 The posterior medians and intervals remain very similar under the more concentrated priors. This indicates that the likelihood is informative enough for these data to dominate the tested prior scales. This is a limited sensitivity analysis: it tests the stated prior families and scales, not every possible prior family or model specification.
 
+### 5.3 Additional Analysis: Comparison of Posterior Risk Estimates Across MCMC Runs
+
+As an additional validation exercise, VaR and ES were independently calculated using the four-chain posterior samples generated in Person 3's analysis.
+
+The same Student-t risk formulas and positive-loss convention used in Person 4's analysis were applied. For each prior configuration (\(\lambda=0.05, 0.10, 0.20\)), the four chains were pooled, providing 48,000 retained draws per configuration. The resulting posterior risk estimates were compared with Person 4's results, which were calculated using 9,000 retained draws from Person 2's original MCMC implementation.
+
+**Comparison of posterior mean risk estimates (%)**
+
+| Prior | Risk Measure | Person 3 | Person 4 |
+|---|---|---:|---:|
+| 0.05 | VaR 95% | 1.961 | 1.963 |
+| 0.05 | ES 95% | 3.048 | 3.052 |
+| 0.05 | VaR 99% | 3.592 | 3.596 |
+| 0.05 | ES 99% | 5.120 | 5.127 |
+| 0.10 | VaR 95% | 1.963 | 1.963 |
+| 0.10 | ES 95% | 3.053 | 3.053 |
+| 0.10 | VaR 99% | 3.597 | 3.597 |
+| 0.10 | ES 99% | 5.129 | 5.131 |
+| 0.20 | VaR 95% | 1.963 | 1.965 |
+| 0.20 | ES 95% | 3.068 | 3.067 |
+| 0.20 | VaR 99% | 3.616 | 3.614 |
+| 0.20 | ES 99% | 5.183 | 5.172 |
+
+The results show close agreement between the two independent sampling runs. The largest absolute difference in posterior mean estimates is approximately 0.011 percentage points, observed for 99% ES under \(\lambda=0.20\).
+
+The corresponding 95% Bayesian credible intervals also overlap substantially across all prior configurations and risk measures. This indicates that the two sampling runs produce similar posterior risk distributions, despite differences in the number of retained draws and sampling implementation.
+
+Overall, this comparison provides additional evidence of numerical consistency between the independently generated posterior samples. It complements the convergence diagnostics by examining whether separate MCMC runs targeting the same model lead to similar financial risk estimates. However, agreement between the estimates does not independently establish convergence of Person 4's original samples or validate the model assumptions.
+
 ## 6. Overall conclusion
 
 The four-chain diagnostics show good agreement between chains: split-\(\hat R\) is below 1.01 for all reported configurations. The posterior draws nevertheless exhibit autocorrelation, particularly for \(\sigma\) and \(\nu\), so effective sample size is materially lower than the raw number of retained iterations.
