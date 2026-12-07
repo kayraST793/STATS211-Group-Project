@@ -14,7 +14,9 @@ The analysis also includes an additional comparison of Value at Risk (VaR) and E
 
 The daily log returns are modeled as independent and identically distributed observations from a Student-t location-scale distribution:
 
-$r_t \mid \mu,\sigma,\nu \overset{iid}{\sim} t_\nu(\mu,\sigma),$
+$$
+r_t \mid \mu,\sigma,\nu \overset{iid}{\sim} t_\nu(\mu,\sigma),
+$$
 
 where:
 
@@ -24,25 +26,37 @@ where:
 
 The likelihood is:
 
-$L(\mu,\sigma,\nu) = \prod_{t=1}^{n} \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\sigma} \left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right]^{-\frac{\nu+1}{2}}.$
+$$
+L(\mu,\sigma,\nu) = \prod_{t=1}^{n} \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\sigma} \left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right]^{-\frac{\nu+1}{2}}.
+$$
 
 Equivalently, the log-likelihood is:
 
-$\log L(\mu,\sigma,\nu) = n\left[ \log\Gamma\left(\frac{\nu+1}{2}\right) - \log\Gamma\left(\frac{\nu}{2}\right) - \frac{1}{2}\log(\nu\pi) - \log\sigma \right] - \frac{\nu+1}{2} \sum_{t=1}^{n} \log\left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right].$
+$$
+\log L(\mu,\sigma,\nu) = n\left[ \log\Gamma\left(\frac{\nu+1}{2}\right) - \log\Gamma\left(\frac{\nu}{2}\right) - \frac{1}{2}\log(\nu\pi) - \log\sigma \right] - \frac{\nu+1}{2} \sum_{t=1}^{n} \log\left[ 1+\frac{1}{\nu}\left(\frac{r_t-\mu}{\sigma}\right)^2 \right].
+$$
 
 The model uses the same baseline prior specifications as Person 2:
 
-$\mu\sim N(0,10^2),$
+$$
+\mu\sim N(0,10^2),
+$$
 
-$\sigma\sim\operatorname{HalfNormal}(10),$
+$$
+\sigma\sim\operatorname{HalfNormal}(10),
+$$
 
-$\nu=2+\operatorname{Exponential}(\lambda=0.10).$
+$$
+\nu=2+\operatorname{Exponential}(\lambda=0.10).
+$$
 
 The prior for $\nu$ is shifted by 2 to ensure that the degrees of freedom remain greater than 2, giving the Student-t distribution a finite variance.
 
 The prior sensitivity analysis also considers $\lambda=0.05$ and $\lambda=0.20$. An additional configuration uses more concentrated priors for the location and scale parameters:
 
-$\mu\sim N(0,0.02^2), \qquad \sigma\sim\operatorname{HalfNormal}(0.03),$
+$$
+\mu\sim N(0,0.02^2), \qquad \sigma\sim\operatorname{HalfNormal}(0.03),
+$$
 
 while retaining $\lambda=0.10$ for the degrees-of-freedom prior.
 
@@ -50,9 +64,13 @@ while retaining $\lambda=0.10$ for the degrees-of-freedom prior.
 
 The Student-t distribution can also be represented as a Normal-Gamma scale mixture:
 
-$r_t\mid\mu,\sigma,w_t \sim N\left(\mu,\frac{\sigma^2}{w_t}\right),$
+$$
+r_t\mid\mu,\sigma,w_t \sim N\left(\mu,\frac{\sigma^2}{w_t}\right),
+$$
 
-$w_t\sim \operatorname{Gamma}\left(\frac{\nu}{2},\frac{\nu}{2}\right),$
+$$
+w_t\sim \operatorname{Gamma}\left(\frac{\nu}{2},\frac{\nu}{2}\right),
+$$
 
 where the Gamma distribution uses the shape-rate parameterization.
 
@@ -64,7 +82,9 @@ The implementation evaluates the marginal Student-t likelihood directly. It does
 
 The posterior distribution is proportional to the likelihood multiplied by the three prior densities:
 
-$p(\mu,\sigma,\nu\mid r) \propto L(\mu,\sigma,\nu) p(\mu)p(\sigma)p(\nu).$
+$$
+p(\mu,\sigma,\nu\mid r) \propto L(\mu,\sigma,\nu) p(\mu)p(\sigma)p(\nu).
+$$
 
 The posterior conditionals do not have convenient standard forms for direct sampling. Therefore, the sampler uses Metropolis-within-Gibbs, performing three sequential Metropolis-Hastings updates in each iteration:
 
@@ -78,7 +98,9 @@ The proposal mechanisms are:
 
 A symmetric random-walk proposal is used:
 
-$\mu'=\mu+\epsilon_\mu, \qquad \epsilon_\mu\sim N(0,s_\mu^2).$
+$$
+\mu'=\mu+\epsilon_\mu, \qquad \epsilon_\mu\sim N(0,s_\mu^2).
+$$
 
 Because the proposal is symmetric, no proposal-density correction is required.
 
@@ -86,21 +108,29 @@ Because the proposal is symmetric, no proposal-density correction is required.
 
 A log-scale random-walk proposal is used:
 
-$\sigma'=\sigma\exp(\epsilon_\sigma), \qquad \epsilon_\sigma\sim N(0,s_\sigma^2).$
+$$
+\sigma'=\sigma\exp(\epsilon_\sigma), \qquad \epsilon_\sigma\sim N(0,s_\sigma^2).
+$$
 
 This transformation ensures that the proposed scale remains positive. The acceptance ratio includes the Jacobian correction:
 
-$\log\left(\frac{\sigma'}{\sigma}\right).$
+$$
+\log\left(\frac{\sigma'}{\sigma}\right).
+$$
 
 **Degrees-of-freedom parameter ($\nu$):**
 
 A shifted-log random-walk proposal is used:
 
-$\nu'=2+(\nu-2)\exp(\epsilon_\nu), \qquad \epsilon_\nu\sim N(0,s_\nu^2).$
+$$
+\nu'=2+(\nu-2)\exp(\epsilon_\nu), \qquad \epsilon_\nu\sim N(0,s_\nu^2).
+$$
 
 This ensures that the proposed degrees of freedom remain greater than 2. The corresponding Jacobian correction is:
 
-$\log\left(\frac{\nu'-2}{\nu-2}\right).$
+$$
+\log\left(\frac{\nu'-2}{\nu-2}\right).
+$$
 
 Proposal step sizes are adapted every 50 iterations during burn-in. The adaptation procedure increases or decreases the step sizes according to whether the observed acceptance rate in the preceding window is above or below the target of 0.44. Adaptation stops after burn-in, so the retained posterior sampling uses fixed proposal step sizes.
 
@@ -224,7 +254,9 @@ The posterior median of $\mu$ is approximately 0.001590, equivalent to about 0.1
 
 The 95% credible interval is entirely positive:
 
-$[0.000729,\ 0.002423].$
+$$
+[0.000729,\ 0.002423].
+$$
 
 Under the fitted model, this indicates that the posterior location is positive. It does not imply that every future daily return will be positive.
 
@@ -236,7 +268,9 @@ Importantly, $\sigma$ is the scale parameter, not the standard deviation of the 
 
 Since $\nu>2$, the theoretical standard deviation is:
 
-$\operatorname{SD}(r_t\mid\mu,\sigma,\nu) = \sigma\sqrt{\frac{\nu}{\nu-2}}.$
+$$
+\operatorname{SD}(r_t\mid\mu,\sigma,\nu) = \sigma\sqrt{\frac{\nu}{\nu-2}}.
+$$
 
 Substituting the posterior medians of $\sigma$ and $\nu$ gives an approximate model-implied standard deviation of 0.01407, or 1.407% per day.
 
@@ -246,7 +280,9 @@ This is a plug-in calculation using the posterior medians, rather than a separat
 
 The posterior median of $\nu$ is approximately 3.9545, with a 95% credible interval of:
 
-$[2.9701,\ 5.5174].$
+$$
+[2.9701,\ 5.5174].
+$$
 
 The relatively low degrees-of-freedom estimate indicates substantial heavy-tailed behavior compared with a Normal distribution.
 
@@ -266,7 +302,9 @@ The interval includes values both below and above 4. For a Student-t distributio
 
 The first sensitivity analysis examines three values of the shifted-exponential prior rate:
 
-$\lambda\in\{0.05,\ 0.10,\ 0.20\}.$
+$$
+\lambda\in\{0.05,\ 0.10,\ 0.20\}.
+$$
 
 Each configuration contains four chains and 48,000 retained draws.
 
@@ -296,9 +334,13 @@ The baseline location and scale priors have standard deviation and scale paramet
 
 For comparison, a more concentrated prior configuration was tested:
 
-$\mu\sim N(0,0.02^2),$
+$$
+\mu\sim N(0,0.02^2),
+$$
 
-$\sigma\sim\operatorname{HalfNormal}(0.03),$
+$$
+\sigma\sim\operatorname{HalfNormal}(0.03),
+$$
 
 with the baseline $\nu$ prior unchanged.
 
