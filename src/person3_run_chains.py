@@ -8,8 +8,15 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_DIR / "data" / "GLD_returns.csv"
 
 DATA = pd.read_csv(DATA_PATH, index_col=0, parse_dates=True)
+#Validation check
+if "Log_Return" not in DATA.columns:
+    raise ValueError("GLD_returns.csv must contain a 'Log_Return' column.")
 
-Y = DATA["Log_Return"].to_numpy()
+Y = DATA["Log_Return"].dropna().to_numpy(dtype=float)
+
+if len(Y) == 0 or not np.isfinite(Y).all():
+    raise ValueError("Log_Return contains no usable data or non-finite values.")
+
 N = len(Y)
 
 RESULTS = PROJECT_DIR / "results" / "person3"
@@ -48,6 +55,8 @@ def run_chain(lam, seed, init, mu_sd=10.0, sigma_scale=10.0):
     steps = np.array([0.005, 0.3, 0.3], dtype=float)
     draws = np.empty((N_ITER-BURN, 3))
     window_accepts = np.zeros(3)
+    total_accepts = np.zeros(3)
+    retained_accepts = np.zeros(3)
     current_lp = log_posterior(mu,sigma,nu,lam,mu_sd,sigma_scale)
     retained = 0
 
@@ -58,6 +67,8 @@ def run_chain(lam, seed, init, mu_sd=10.0, sigma_scale=10.0):
         if np.log(rng.random()) < proposed_lp-current_lp:
             mu, current_lp = proposal, proposed_lp
             window_accepts[0] += 1
+            if it >= BURN:
+                retained_accepts[0] += 1
 
         # sigma: log random walk with Jacobian
         proposal = sigma*np.exp(rng.normal(0,steps[1]))
@@ -65,6 +76,8 @@ def run_chain(lam, seed, init, mu_sd=10.0, sigma_scale=10.0):
         if np.log(rng.random()) < proposed_lp-current_lp+np.log(proposal/sigma):
             sigma, current_lp = proposal, proposed_lp
             window_accepts[1] += 1
+            if it >= BURN:
+                retained_accepts[1] += 1
 
         # nu: shifted-log random walk with Jacobian
         proposal = 2+(nu-2)*np.exp(rng.normal(0,steps[2]))
@@ -72,6 +85,8 @@ def run_chain(lam, seed, init, mu_sd=10.0, sigma_scale=10.0):
         if np.log(rng.random()) < proposed_lp-current_lp+np.log((proposal-2)/(nu-2)):
             nu, current_lp = proposal, proposed_lp
             window_accepts[2] += 1
+            if it >= BURN:
+                retained_accepts[2] += 1
 
         if it >= BURN:
             draws[retained] = [mu,sigma,nu]
@@ -83,25 +98,68 @@ def run_chain(lam, seed, init, mu_sd=10.0, sigma_scale=10.0):
             steps *= np.where(rates>0.44,np.exp(0.1),np.exp(-0.1))
             window_accepts[:] = 0
 
-    return draws
+    acceptance = retained_accepts / (N_ITER - BURN)
+    return draws, acceptance
 
 def main():
+    acceptance_rows = []
+
     # Three sensitivity configurations for the shifted-exponential nu prior.
     for li, lam in enumerate(LAMBDAS):
-        for ci, init in enumerate(INITS,1):
-            chain = run_chain(lam, seed=2000+li*100+ci, init=init)
-            pd.DataFrame(chain,columns=PARAMS).to_csv(
-                OUT/f"lambda_{lam:.2f}_chain_{ci}.csv",index=False)
+        for ci, init in enumerate(INITS, 1):
+            chain, acceptance = run_chain(
+                lam,
+                seed=2000 + li*100 + ci,
+                init=init
+            )
+
+            pd.DataFrame(chain, columns=PARAMS).to_csv(
+                RESULTS / f"lambda_{lam:.2f}_chain_{ci}.csv",
+                index=False
+            )
+
+            for parameter, rate in zip(PARAMS, acceptance):
+                acceptance_rows.append({
+                    "configuration": f"lambda_{lam:.2f}",
+                    "chain": ci,
+                    "parameter": parameter,
+                    "acceptance_rate": rate
+                })
+
             print(f"Saved lambda={lam:.2f}, chain={ci}")
 
-    # Alternative, more concentrated but still weakly informative priors
-    # for mu and sigma; keep the baseline lambda for nu.
-    for ci, init in enumerate(INITS,1):
-        chain = run_chain(0.10, seed=9000+ci, init=init,
-                          mu_sd=0.02, sigma_scale=0.03)
-        pd.DataFrame(chain,columns=PARAMS).to_csv(
-            OUT/f"tighter_prior_chain_{ci}.csv",index=False)
+    # Alternative, more concentrated priors for mu and sigma.
+    for ci, init in enumerate(INITS, 1):
+        chain, acceptance = run_chain(
+            0.10,
+            seed=9000 + ci,
+            init=init,
+            mu_sd=0.02,
+            sigma_scale=0.03
+        )
+
+        pd.DataFrame(chain, columns=PARAMS).to_csv(
+            RESULTS / f"tighter_prior_chain_{ci}.csv",
+            index=False
+        )
+
+        for parameter, rate in zip(PARAMS, acceptance):
+            acceptance_rows.append({
+                "configuration": "tighter_mu_sigma",
+                "chain": ci,
+                "parameter": parameter,
+                "acceptance_rate": rate
+            })
+
         print(f"Saved tighter-prior chain={ci}")
+
+    pd.DataFrame(acceptance_rows).to_csv(
+        RESULTS / "person3_acceptance_rates.csv",
+        index=False
+    )
+
+    print("Saved acceptance rates.")
+
 
 if __name__ == "__main__":
     main()
