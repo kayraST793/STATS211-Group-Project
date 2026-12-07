@@ -467,3 +467,4 @@ To reproduce the Person 3 analysis from the repository root, please run:
 python3 src/person3_run_chains.py
 python3 src/person3_diagnostics.py
 python3 src/person3_risk_comparison.py
+```
