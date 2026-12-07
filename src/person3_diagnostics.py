@@ -24,28 +24,34 @@ CONFIGS = {
 def split_rhat(chains):
     m, n = chains.shape
     half = n // 2
-    split = np.concatenate([[:, :half], [:, -half:]], axis=0)
+    split = np.concatenate(
+        [chains[:, :half], chains[:, -half:]], axis=0
+    )
     n2 = split.shape[1]
     W = split.var(axis=1, ddof=1).mean()
     B = n2 * split.mean(axis=1).var(ddof=1)
     var_hat = ((n2-1)/n2)*W + B/n2
     return float(np.sqrt(var_hat/W))
 
-def ess_geyer():
-    m, n = .shape
+def ess_geyer(chains):
+    m, n = chains.shape
     rhos = []
-    for x in :
+
+    for x in chains:
         x = x - x.mean()
         f = np.fft.rfft(x, n=2*n)
         acov = np.fft.irfft(f*np.conjugate(f))[:n] / np.arange(n,0,-1)
         rhos.append(acov/acov[0])
+
     rho = np.mean(np.stack(rhos), axis=0)
     total = 0.0
+
     for k in range(1, len(rho)-1, 2):
         pair = rho[k] + rho[k+1]
         if pair <= 0:
             break
         total += pair
+
     tau = max(1.0, 1.0 + 2.0*total)
     return float(min(m*n, m*n/tau))
 
