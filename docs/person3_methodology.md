@@ -34,9 +34,9 @@ A further prior check used a more concentrated but still weakly informative pair
 
 The baseline trace plots for \(\mu\), \(\sigma\), and \(\nu\) overlay all four independent chains. The chains overlap and fluctuate around stable posterior regions, with no sustained drift or separation between chains visible in the retained draws.
 
-- `figures/trace_mu_lambda_0.10.png`
-- `figures/trace_sigma_lambda_0.10.png`
-- `figures/trace_nu_lambda_0.10.png`
+figures/person3/trace_mu_lambda_0.10_rebuilt.png
+figures/person3/trace_sigma_lambda_0.10_rebuilt.png
+figures/person3/trace_nu_lambda_0.10_rebuilt.png
 
 ### 3.2 Autocorrelation
 
@@ -50,9 +50,9 @@ The baseline autocorrelation functions show that successive retained iterations 
 
 This is consistent with the group's earlier observation that random-walk Metropolis draws remain autocorrelated and that thinning by 20 does not necessarily remove all dependence. The new analysis retains all draws and accounts for dependence through effective sample size instead of treating the 48,000 draws as independent.
 
-- `figures/acf_mu_lambda_0.10.png`
-- `figures/acf_sigma_lambda_0.10.png`
-- `figures/acf_nu_lambda_0.10.png`
+figures/person3/acf_mu_lambda_0.10_rebuilt.png
+figures/person3/acf_sigma_lambda_0.10_rebuilt.png
+figures/person3/acf_nu_lambda_0.10_rebuilt.png
 
 ### 3.3 Split-R-hat and effective sample size
 
@@ -72,7 +72,7 @@ Across all four prior configurations (three \(\lambda\) settings and the tighter
 
 ### 3.4 Acceptance rates and convergence issues
 
-Across the baseline chains, acceptance rates were broadly close to the target of 0.44. Some block-specific rates differ modestly, but none indicates a chain that is effectively stuck. The main efficiency limitation is autocorrelation in the \(\sigma\) and \(\nu\) random walks, rather than evidence of between-chain non-convergence.
+Acceptance rates are recorded separately for each parameter, chain, and prior configuration. The target of 0.44 is used as a burn-in tuning heuristic rather than a strict convergence criterion. The retained-period acceptance rates are examined to assess the efficiency of the random-walk proposals. Acceptance rates alone do not establish convergence. The main efficiency limitation is autocorrelation in the \(\sigma\) and \(\nu\) random walks, rather than evidence of between-chain non-convergence.
 
 The diagnostics therefore support using the retained draws for posterior summaries. They do not prove that the model is correctly specified, that the return observations are independent, or that the sampler explores every possible posterior feature. In particular, convergence of the parameter sampler is distinct from the iid and constant-volatility assumptions of the return model.
 
@@ -92,7 +92,7 @@ The following table reports the baseline posterior mean, median, standard deviat
 - **Scale (\(\sigma\)).** The posterior median is approximately 0.009879. This is the Student-t scale parameter, not the standard deviation. Since \(\nu>2\), the Student-t standard deviation is \(\sigma\sqrt{\nu/(\nu-2)}\); at the posterior medians this is approximately 0.01408 (about 1.41% per day).
 - **Degrees of freedom (\(\nu\)).** The posterior median is approximately 3.94, and the 95% interval is well below values associated with a near-Normal tail in most of its range. This supports substantial heavy-tailed behavior. Since the interval includes values both below and above 4, the data leave uncertainty about whether the Student-t distribution's theoretical fourth moment (which exists only when \(\nu>4\)) is finite.
 
-The posterior density plots for each parameter across prior settings are saved in `figures/posterior_*_prior_sensitivity.png`.
+The posterior density plots for each parameter across prior settings are saved in figures/person3/posterior_*_sensitivity_rebuilt.png.
 
 ## 5. Prior sensitivity analysis
 
@@ -136,10 +136,11 @@ These diagnostics assess numerical sampling convergence, not the adequacy of the
 
 ## 7. Files and reproducibility
 
-- `person3_methodology.md` — this report section, ready to integrate into the group report.
-- `person3_diagnostics.py` — code to regenerate posterior summaries, split-\(\hat R\), ESS, trace plots, ACF plots, and prior-comparison plots from the included chain CSVs.
-- `GLD_returns.csv` — the supplied 753-observation return series.
-- `results/` — retained draws for all chains and summary tables.
-- `figures/` — trace plots, autocorrelation plots, and prior-sensitivity posterior plots.
+- `person3_methodology.md` — this report section.
+- `src/person3_run_chains.py` — generates four independent chains for each prior configuration and records retained-period acceptance rates.
+- `src/person3_diagnostics.py` — calculates posterior summaries, classical split-R-hat, autocorrelation-based ESS, and generates trace, ACF, and posterior sensitivity plots.
+- `data/GLD_returns.csv` — the 753-observation return series.
+- `results/person3/` — retained chain draws, posterior summaries, diagnostic summaries, and acceptance-rate results.
+- `figures/person3/` — trace plots, autocorrelation plots, and posterior sensitivity plots.
 
-The new runs use four independent chains per prior configuration, 15,000 sweeps per chain, and 3,000 burn-in sweeps. They do not overwrite the single-chain results described in the earlier methodology document.
+Each configuration uses four independent chains, with 15,000 iterations per chain and 3,000 burn-in iterations, leaving 12,000 retained draws per chain. No thinning is applied. The Person 3 outputs are stored separately to avoid overwriting other group members' results.
