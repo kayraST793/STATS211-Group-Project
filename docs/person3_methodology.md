@@ -43,11 +43,11 @@ $$
 $$
 
 $$
-\sigma\sim\operatorname{HalfNormal}(10),
+\sigma \sim \text{HalfNormal}(10)
 $$
 
 $$
-\nu=2+\operatorname{Exponential}(\lambda=0.10).
+\nu=2+\text{Exponential}(\lambda=0.10).
 $$
 
 The prior for $\nu$ is shifted by 2 to ensure that the degrees of freedom remain greater than 2, giving the Student-t distribution a finite variance.
@@ -55,7 +55,7 @@ The prior for $\nu$ is shifted by 2 to ensure that the degrees of freedom remain
 The prior sensitivity analysis also considers $\lambda=0.05$ and $\lambda=0.20$. An additional configuration uses more concentrated priors for the location and scale parameters:
 
 $$
-\mu\sim N(0,0.02^2), \qquad \sigma\sim\operatorname{HalfNormal}(0.03),
+\mu\sim N(0,0.02^2), \qquad \sigma\sim\text{HalfNormal}(0.03),
 $$
 
 while retaining $\lambda=0.10$ for the degrees-of-freedom prior.
@@ -269,7 +269,7 @@ Importantly, $\sigma$ is the scale parameter, not the standard deviation of the 
 Since $\nu>2$, the theoretical standard deviation is:
 
 $$
-\operatorname{SD}(r_t\mid\mu,\sigma,\nu) = \sigma\sqrt{\frac{\nu}{\nu-2}}.
+\text{SD}(r_t\mid\mu,\sigma,\nu) = \sigma\sqrt{\frac{\nu}{\nu-2}}.
 $$
 
 Substituting the posterior medians of $\sigma$ and $\nu$ gives an approximate model-implied standard deviation of 0.01407, or 1.407% per day.
