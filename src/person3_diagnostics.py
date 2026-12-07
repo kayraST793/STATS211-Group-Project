@@ -5,9 +5,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parent
-RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
-FIGURES.mkdir(exist_ok=True)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+RESULTS = PROJECT_DIR / "results" / "person3"
+FIGURES = PROJECT_DIR / "figures" / "person3"
+
+RESULTS.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
+
 PARAMS = ["mu", "sigma", "nu"]
 CONFIGS = {
     "lambda_0.05": [RESULTS / f"lambda_0.05_chain_{i}.csv" for i in range(1,5)],
@@ -19,17 +24,17 @@ CONFIGS = {
 def split_rhat(chains):
     m, n = chains.shape
     half = n // 2
-    split = np.concatenate([chains[:, :half], chains[:, -half:]], axis=0)
+    split = np.concatenate([[:, :half], [:, -half:]], axis=0)
     n2 = split.shape[1]
     W = split.var(axis=1, ddof=1).mean()
     B = n2 * split.mean(axis=1).var(ddof=1)
     var_hat = ((n2-1)/n2)*W + B/n2
     return float(np.sqrt(var_hat/W))
 
-def ess_geyer(chains):
-    m, n = chains.shape
+def ess_geyer():
+    m, n = .shape
     rhos = []
-    for x in chains:
+    for x in :
         x = x - x.mean()
         f = np.fft.rfft(x, n=2*n)
         acov = np.fft.irfft(f*np.conjugate(f))[:n] / np.arange(n,0,-1)
@@ -54,7 +59,23 @@ def acf(x, max_lag=50):
 summary_rows, diagnostic_rows = [], []
 loaded = {}
 for config, files in CONFIGS.items():
-    chains = np.stack([pd.read_csv(f)[PARAMS].to_numpy() for f in files])
+    for f in files:
+        if not f.exists():
+            raise FileNotFoundError(
+                f"Missing chain file: {f}\n"
+                "Run person3_run_chains.py first."
+            )
+    
+        df = pd.read_csv(f)
+    
+        missing = [p for p in PARAMS if p not in df.columns]
+        if missing:
+            raise ValueError(f"{f} is missing columns: {missing}")
+    
+    chains = np.stack([
+        pd.read_csv(f)[PARAMS].to_numpy(dtype=float)
+        for f in files
+    ])
     loaded[config] = chains
     for j, p in enumerate(PARAMS):
         vals = chains[:,:,j].ravel()
@@ -110,3 +131,8 @@ for j, p in enumerate(PARAMS):
     plt.close(fig)
 
 print("Rebuilt Person 3 posterior and diagnostic summaries.")
+print("\nDiagnostic method:")
+print("- R-hat: classical split-Rhat")
+print("- ESS: custom autocorrelation-based Geyer approximation")
+print("- These are not rank-normalized R-hat or ArviZ bulk/tail ESS.")
+
