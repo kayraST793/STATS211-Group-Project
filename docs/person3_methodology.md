@@ -34,9 +34,11 @@ A further prior check used a more concentrated but still weakly informative pair
 
 The baseline trace plots for \(\mu\), \(\sigma\), and \(\nu\) overlay all four independent chains. The chains overlap and fluctuate around stable posterior regions, with no sustained drift or separation between chains visible in the retained draws.
 
-figures/person3/trace_mu_lambda_0.10_rebuilt.png
-figures/person3/trace_sigma_lambda_0.10_rebuilt.png
-figures/person3/trace_nu_lambda_0.10_rebuilt.png
+![Trace plot for mu](../figures/person3/trace_mu_lambda_0.10_rebuilt.png)
+
+![Trace plot for sigma](../figures/person3/trace_sigma_lambda_0.10_rebuilt.png)
+
+![Trace plot for nu](../figures/person3/trace_nu_lambda_0.10_rebuilt.png)
 
 ### 3.2 Autocorrelation
 
@@ -50,9 +52,11 @@ The baseline autocorrelation functions show that successive retained iterations 
 
 This is consistent with the group's earlier observation that random-walk Metropolis draws remain autocorrelated and that thinning by 20 does not necessarily remove all dependence. The new analysis retains all draws and accounts for dependence through effective sample size instead of treating the 48,000 draws as independent.
 
-figures/person3/acf_mu_lambda_0.10_rebuilt.png
-figures/person3/acf_sigma_lambda_0.10_rebuilt.png
-figures/person3/acf_nu_lambda_0.10_rebuilt.png
+![ACF plot for mu](../figures/person3/acf_mu_lambda_0.10_rebuilt.png)
+
+![ACF plot for sigma](../figures/person3/acf_sigma_lambda_0.10_rebuilt.png)
+
+![ACF plot for nu](../figures/person3/acf_nu_lambda_0.10_rebuilt.png)
 
 ### 3.3 Split-R-hat and effective sample size
 
@@ -92,7 +96,11 @@ The following table reports the baseline posterior mean, median, standard deviat
 - **Scale (\(\sigma\)).** The posterior median is approximately 0.009879. This is the Student-t scale parameter, not the standard deviation. Since \(\nu>2\), the Student-t standard deviation is \(\sigma\sqrt{\nu/(\nu-2)}\); at the posterior medians this is approximately 0.01408 (about 1.41% per day).
 - **Degrees of freedom (\(\nu\)).** The posterior median is approximately 3.94, and the 95% interval is well below values associated with a near-Normal tail in most of its range. This supports substantial heavy-tailed behavior. Since the interval includes values both below and above 4, the data leave uncertainty about whether the Student-t distribution's theoretical fourth moment (which exists only when \(\nu>4\)) is finite.
 
-The posterior density plots for each parameter across prior settings are saved in figures/person3/posterior_*_sensitivity_rebuilt.png.
+The posterior density plots for each parameter across prior settings are saved in ![Posterior sensitivity for mu](../figures/person3/posterior_mu_sensitivity_rebuilt.png)
+
+![Posterior sensitivity for sigma](../figures/person3/posterior_sigma_sensitivity_rebuilt.png)
+
+![Posterior sensitivity for nu](../figures/person3/posterior_nu_sensitivity_rebuilt.png).
 
 ## 5. Prior sensitivity analysis
 
