@@ -1,16 +1,16 @@
 # STATS211 Group Project: Bayesian Student-t Risk Model for GLD
 
-Bayesian estimation of Value at Risk (VaR) and Expected Shortfall (ES) for the SPDR Gold Shares ETF (GLD). Daily log returns (14 Nov 2023 to 13 Nov 2026, 753 observations) are modelled as iid Student-t with location \(\mu\), scale \(\sigma\) and degrees of freedom \(\nu\). The posterior is sampled with a Metropolis-within-Gibbs sampler written from scratch.
+Bayesian estimation of Value at Risk (VaR) and Expected Shortfall (ES) for the SPDR Gold Shares ETF (GLD). Daily log returns (14 Nov 2023 to 13 Nov 2026, 753 observations) are modelled as iid Student-t with location `μ`, scale `σ` and degrees of freedom `ν`. The posterior is sampled with a Metropolis-within-Gibbs sampler written from scratch.
 
-## Main results (baseline prior, \(\lambda = 0.10\))
+## Main results (baseline prior, `λ = 0.10`)
 
 | Quantity | Result |
 | :--- | :--- |
-| Degrees of freedom \(\nu\) | posterior median about 3.94, 95% credible interval about \([2.97, 5.52]\) (heavy tails) |
-| VaR 95% / ES 95% (daily loss) | \(1.963\%\) / \(3.053\%\) |
-| VaR 99% / ES 99% (daily loss) | \(3.597\%\) / \(5.131\%\) |
-| Convergence (4 chains) | split \(\hat{R}\) below 1.01 for every parameter and prior |
-| Prior sensitivity | conclusions stable across \(\lambda = 0.05, 0.10, 0.20\) and tighter \(\mu\)/\(\sigma\) priors |
+| Degrees of freedom `ν` | posterior median about 3.94, 95% credible interval about `[2.97, 5.52]` (heavy tails) |
+| VaR 95% / ES 95% (daily loss) | 1.963% / 3.053% |
+| VaR 99% / ES 99% (daily loss) | 3.597% / 5.131% |
+| Convergence (4 chains) | split `R-hat` below 1.01 for every parameter and prior |
+| Prior sensitivity | conclusions stable across `λ = 0.05, 0.10, 0.20` and tighter `μ`/`σ` priors |
 
 The model is an iid, symmetric, constant-scale Student-t. It does not capture the negative skewness or volatility clustering seen in the data, so risk estimates are conditional on those assumptions. See each report for details.
 
@@ -25,12 +25,12 @@ The model is an iid, symmetric, constant-scale Student-t. It does not capture th
 
 ## Repository layout
 
+```text
 data/        GLD prices and daily log returns
 src/         all code (run from the repository root)
 results/     mcmc/ (Person 2 chains), person3/ (Person 3 chains and tables), risk_analysis/
 figures/     eda/, mcmc/, person3/, risk_analysis/
 docs/        the four written reports
-Setup
 
 Python 3.10 or newer is needed (the code uses list[...] and X | None type hints).
 
