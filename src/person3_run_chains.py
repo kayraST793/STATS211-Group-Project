@@ -4,12 +4,19 @@ import pandas as pd
 from scipy.special import gammaln
 from scipy.stats import norm, halfnorm, expon
 
-ROOT = Path(__file__).resolve().parent
-DATA = pd.read_csv(ROOT / "GLD_returns.csv", index_col=0, parse_dates=True)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = PROJECT_DIR / "data" / "GLD_returns.csv"
+
+DATA = pd.read_csv(DATA_PATH, index_col=0, parse_dates=True)
+
 Y = DATA["Log_Return"].to_numpy()
 N = len(Y)
-OUT = ROOT / "results"
-OUT.mkdir(exist_ok=True)
+
+RESULTS = PROJECT_DIR / "results" / "person3"
+FIGURES = PROJECT_DIR / "figures" / "person3"
+
+RESULTS.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 
 N_ITER, BURN = 15000, 3000
 PARAMS = ["mu", "sigma", "nu"]
