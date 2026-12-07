@@ -69,7 +69,7 @@ r_t\mid\mu,\sigma,w_t \sim N\left(\mu,\frac{\sigma^2}{w_t}\right),
 $$
 
 $$
-w_t\sim \operatorname{Gamma}\left(\frac{\nu}{2},\frac{\nu}{2}\right),
+w_t\sim \text{Gamma}\left(\frac{\nu}{2},\frac{\nu}{2}\right),
 $$
 
 where the Gamma distribution uses the shape-rate parameterization.
@@ -339,7 +339,7 @@ $$
 $$
 
 $$
-\sigma\sim\operatorname{HalfNormal}(0.03),
+\sigma\sim\text{HalfNormal}(0.03),
 $$
 
 with the baseline $\nu$ prior unchanged.
