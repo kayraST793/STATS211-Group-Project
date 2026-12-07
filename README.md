@@ -1,24 +1,30 @@
 # STATS211 Group Project: Bayesian Student-t Risk Model for GLD
 
-Bayesian estimation of Value at Risk (VaR) and Expected Shortfall (ES) for the SPDR Gold Shares ETF (GLD). Daily log returns (14 Nov 2023 to 13 Nov 2026, 753 observations) are modelled as iid Student-t with location mu, scale sigma and degrees of freedom nu. The posterior is sampled with a Metropolis-within-Gibbs sampler written from scratch.
+Bayesian estimation of Value at Risk (VaR) and Expected Shortfall (ES) for the SPDR Gold Shares ETF (GLD). Daily log returns (14 Nov 2023 to 13 Nov 2026, 753 observations) are modelled as iid Student-t with location \(\mu\), scale \(\sigma\) and degrees of freedom \(\nu\). The posterior is sampled with a Metropolis-within-Gibbs sampler written from scratch.
 
-Main results (baseline prior, lambda = 0.10)
-Quantity	Result
-Degrees of freedom nu	posterior median about 3.94, 95% credible interval about [2.97, 5.52] (heavy tails)
-VaR 95% / ES 95% (daily loss)	1.963% / 3.053%
-VaR 99% / ES 99% (daily loss)	3.597% / 5.131%
-Convergence (4 chains)	split R-hat below 1.01 for every parameter and prior
-Prior sensitivity	conclusions stable across lambda = 0.05, 0.10, 0.20 and tighter mu/sigma priors
+## Main results (baseline prior, \(\lambda = 0.10\))
+
+| Quantity | Result |
+| :--- | :--- |
+| Degrees of freedom \(\nu\) | posterior median about 3.94, 95% credible interval about \([2.97, 5.52]\) (heavy tails) |
+| VaR 95% / ES 95% (daily loss) | \(1.963\%\) / \(3.053\%\) |
+| VaR 99% / ES 99% (daily loss) | \(3.597\%\) / \(5.131\%\) |
+| Convergence (4 chains) | split \(\hat{R}\) below 1.01 for every parameter and prior |
+| Prior sensitivity | conclusions stable across \(\lambda = 0.05, 0.10, 0.20\) and tighter \(\mu\)/\(\sigma\) priors |
 
 The model is an iid, symmetric, constant-scale Student-t. It does not capture the negative skewness or volatility clustering seen in the data, so risk estimates are conditional on those assumptions. See each report for details.
 
-Who did what
-Person	Part	Report
-1	Data preparation, EDA, model assumption checks	docs/person1_methodology.md
-2	Bayesian model and Metropolis-within-Gibbs sampler	docs/person2_methodology.md
-3	MCMC diagnostics, posterior summaries, prior sensitivity	docs/person3_methodology.md
-4	VaR and ES	docs/person4_risk_analysis.md
-Repository layout
+## Who did what
+
+| Person | Part | Report |
+| :---: | :--- | :--- |
+| 1 | Data preparation, EDA, model assumption checks | `docs/person1_methodology.md` |
+| 2 | Bayesian model and Metropolis-within-Gibbs sampler | `docs/person2_methodology.md` |
+| 3 | MCMC diagnostics, posterior summaries, prior sensitivity | `docs/person3_methodology.md` |
+| 4 | VaR and ES | `docs/person4_risk_analysis.md` |
+
+## Repository layout
+
 data/        GLD prices and daily log returns
 src/         all code (run from the repository root)
 results/     mcmc/ (Person 2 chains), person3/ (Person 3 chains and tables), risk_analysis/
