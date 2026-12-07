@@ -10,9 +10,9 @@ The convergence analysis uses an independent four-chain rerun of the group's Bay
 
 The return model is
 
-\[
+$$
 r_t \mid \mu,\sigma,\nu \overset{iid}{\sim} t_\nu(\mu,\sigma),
-\]
+$$
 
 where \(\mu\) is the location, \(\sigma>0\) is the Student-t scale, and \(\nu>2\) is the degrees of freedom. The baseline priors follow Person 2:
 
