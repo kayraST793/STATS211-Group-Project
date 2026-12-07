@@ -86,9 +86,9 @@ The following table reports the baseline posterior mean, median, standard deviat
 
 | Parameter | Mean | Median | Posterior SD | 95% credible interval |
 |---|---:|---:|---:|---:|
-| \(\mu\) | 0.001586 | 0.001587 | 0.000426 | [0.000751, 0.002415] |
-| \(\sigma\) | 0.009891 | 0.009879 | 0.000475 | [0.008975, 0.010843] |
-| \(\nu\) | 4.0247 | 3.9375 | 0.6725 | [2.9498, 5.5646] |
+| \(\mu\) | 0.001586 | 0.001590 | 0.000426 | [0.000751, 0.002415] |
+| \(\sigma\) | 0.009891 | 0.009890 | 0.000475 | [0.008975, 0.010843] |
+| \(\nu\) | 4.0247 | 3.9545 | 0.6725 | [2.9498, 5.5646] |
 
 ### Interpretation
 
@@ -124,7 +124,7 @@ The posterior distributions overlap substantially across the three rate settings
 
 ### 5.2 More concentrated location and scale priors
 
-The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely diffuse relative to daily returns. As an additional check, we used \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), retaining the baseline \(\nu\) prior. The baseline prior for \(\mu\), \(N(0,10^2)\), is deliberately diffuse relative to the observed daily return scale. To assess whether this choice affects the posterior, an additional analysis uses a more concentrated prior, \(N(0,0.02^2)\). The resulting posterior distributions are very similar, suggesting that the main conclusions are robust to this change in prior scale. The alternative-prior results were:
+The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely diffuse relative to the scale of daily log returns (sample SD~0.0139). As an additional check, we used \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), retaining the baseline \(\nu\) prior. The resulting posterior distributions are very similar, suggesting that the main conclusions are robust to this change in prior scale. The alternative-prior results were:
 
 | Parameter | Median under baseline priors | Median under tighter priors | Tighter-prior 95% credible interval |
 |---|---:|---:|---:|
@@ -132,7 +132,7 @@ The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely 
 | sigma | 0.009879 | 0.009884 | [0.008979, 0.010806] |
 | nu | 3.9375 | 3.9376 | [2.9641, 5.4463] |
 
-The posterior medians and intervals remain very similar under the more concentrated priors. This indicates that the likelihood is informative enough for these data to dominate the tested prior scales. This is a limited sensitivity analysis: it tests the stated prior families and scales, not every possible prior family or model specification.
+The posterior medians and intervals are essentially unchanged under the more concentrated priors, indicating that the likelihood is informative enough for these data to dominate the tested prior scales. This is a limited sensitivity analysis: it tests the stated prior families and scales, not every possible prior family or model specification.
 
 ### 5.3 Additional Analysis: Comparison of Posterior Risk Estimates Across MCMC Runs
 
