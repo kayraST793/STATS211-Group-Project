@@ -461,7 +461,7 @@ Each chain file contains 12,000 retained posterior draws with columns `mu`, `sig
 
 The trace plots, autocorrelation plots, and posterior sensitivity plots are stored in `figures/person3/`.
 
-To reproduce the Person 3 analysis from the repository root, run:
+To reproduce the Person 3 analysis from the repository root, please run:
 
 ```bash
 python3 src/person3_run_chains.py
