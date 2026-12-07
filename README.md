@@ -31,6 +31,7 @@ src/         all code (run from the repository root)
 results/     mcmc/ (Person 2 chains), person3/ (Person 3 chains and tables), risk_analysis/
 figures/     eda/, mcmc/, person3/, risk_analysis/
 docs/        the four written reports
+```
 
 Python 3.10 or newer is needed (the code uses list[...] and X | None type hints).
 
