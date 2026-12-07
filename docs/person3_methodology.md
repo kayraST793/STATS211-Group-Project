@@ -22,7 +22,7 @@ where \(\mu\) is the location, \(\sigma>0\) is the Student-t scale, and \(\nu>2\
 \nu=2+\operatorname{Exponential}(\lambda=0.10).
 \]
 
-The sampler updates \(\mu\), \(\sigma\), and \(\nu\) sequentially using Metropolis steps. The \(\sigma\) and shifted-\(\nu\) proposals are made on log scales, with their corresponding Jacobian terms included in the acceptance ratios. Proposal step sizes are adapted every 50 iterations during burn-in toward an acceptance target of 0.44; adaptation is stopped after burn-in.
+The sampler uses a Metropolis-within-Gibbs scheme, updating \(\mu\), \(\sigma\), and \(\nu\) sequentially. Each parameter is updated using a Metropolis-Hastings step conditional on the current values of the other parameters. The \(\sigma\) and shifted-\(\nu\) proposals are made on log scales, with their corresponding Jacobian terms included in the acceptance ratios. The \(\sigma\) and shifted-\(\nu\) proposals are made on log scales, with their corresponding Jacobian terms included in the acceptance ratios. Proposal step sizes are adapted every 50 iterations during burn-in toward an acceptance target of 0.44; adaptation is stopped after burn-in.
 
 For each prior configuration, four independent chains were run from dispersed starting values. Each chain used 15,000 sweeps, with the first 3,000 discarded as burn-in, leaving 12,000 retained draws per chain (48,000 draws per configuration). No thinning was applied to the new diagnostic runs; autocorrelation is instead reflected in the ESS estimates. The same setup was used for \(\lambda=0.05,0.10,0.20\).
 
@@ -124,7 +124,7 @@ The posterior distributions overlap substantially across the three rate settings
 
 ### 5.2 More concentrated location and scale priors
 
-The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely diffuse relative to daily returns. As an additional check, we used \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), retaining the baseline \(\nu\) prior. The alternative-prior results were:
+The baseline priors for \(\mu\) and \(\sigma\) use scale 10, which is extremely diffuse relative to daily returns. As an additional check, we used \(\mu\sim N(0,0.02^2)\) and \(\sigma\sim\operatorname{HalfNormal}(0.03)\), retaining the baseline \(\nu\) prior. The baseline prior for \(\mu\), \(N(0,10^2)\), is deliberately diffuse relative to the observed daily return scale. To assess whether this choice affects the posterior, an additional analysis uses a more concentrated prior, \(N(0,0.02^2)\). The resulting posterior distributions are very similar, suggesting that the main conclusions are robust to this change in prior scale. The alternative-prior results were:
 
 | Parameter | Median under baseline priors | Median under tighter priors | Tighter-prior 95% credible interval |
 |---|---:|---:|---:|
