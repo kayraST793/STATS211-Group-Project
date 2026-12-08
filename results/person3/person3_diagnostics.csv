@@ -1,0 +1,4 @@
+configuration,parameter,ESS_autocorr,total_draws,ESS_fraction
+lambda_0.10,mu,9000.0,9000,1.0
+lambda_0.10,sigma,8186.173323881558,9000,0.9095748137646176
+lambda_0.10,nu,7939.149340137606,9000,0.882127704459734

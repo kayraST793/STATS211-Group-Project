@@ -1,12 +1,21 @@
+
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
+# --------------------------------------------------
+# 1. Project paths and settings
+# --------------------------------------------------
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
+MCMC_DIR = PROJECT_DIR / "results" / "mcmc"
 RESULTS = PROJECT_DIR / "results" / "person3"
 FIGURES = PROJECT_DIR / "figures" / "person3"
 
@@ -14,146 +23,321 @@ RESULTS.mkdir(parents=True, exist_ok=True)
 FIGURES.mkdir(parents=True, exist_ok=True)
 
 PARAMS = ["mu", "sigma", "nu"]
+
 CONFIGS = {
-    "lambda_0.05": [RESULTS / f"lambda_0.05_chain_{i}.csv" for i in range(1,5)],
-    "lambda_0.10": [RESULTS / f"lambda_0.10_chain_{i}.csv" for i in range(1,5)],
-    "lambda_0.20": [RESULTS / f"lambda_0.20_chain_{i}.csv" for i in range(1,5)],
-    "tighter_mu_sigma": [RESULTS / f"tighter_prior_chain_{i}.csv" for i in range(1,5)],
+    "lambda_0.05": MCMC_DIR / "lambda_0.05" / "chain_1.csv",
+    "lambda_0.10": MCMC_DIR / "lambda_0.10" / "chain_1.csv",
+    "lambda_0.20": MCMC_DIR / "lambda_0.20" / "chain_1.csv",
 }
 
-def split_rhat(chains):
-    m, n = chains.shape
-    half = n // 2
-    split = np.concatenate(
-        [chains[:, :half], chains[:, -half:]], axis=0
-    )
-    n2 = split.shape[1]
-    W = split.var(axis=1, ddof=1).mean()
-    B = n2 * split.mean(axis=1).var(ddof=1)
-    var_hat = ((n2-1)/n2)*W + B/n2
-    return float(np.sqrt(var_hat/W))
 
-def ess_geyer(chains):
-    m, n = chains.shape
-    rhos = []
+# --------------------------------------------------
+# 2. Load and validate posterior samples
+# --------------------------------------------------
 
-    for x in chains:
-        x = x - x.mean()
-        f = np.fft.rfft(x, n=2*n)
-        acov = np.fft.irfft(f*np.conjugate(f))[:n] / np.arange(n,0,-1)
-        rhos.append(acov/acov[0])
+loaded = {}
 
-    rho = np.mean(np.stack(rhos), axis=0)
+for config, file_path in CONFIGS.items():
+
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"Missing file: {file_path}\n"
+            "Check that Person 2's MCMC code has been run."
+        )
+
+    df = pd.read_csv(file_path)
+
+    missing = [p for p in PARAMS if p not in df.columns]
+
+    if missing:
+        raise ValueError(
+            f"{file_path} is missing columns: {missing}"
+        )
+
+    samples = df[PARAMS].to_numpy(dtype=float)
+
+    if not np.isfinite(samples).all():
+        raise ValueError(f"Non-finite values found in {file_path}")
+
+    loaded[config] = samples
+
+    print(f"Loaded {config}: {len(samples)} retained draws")
+
+
+# --------------------------------------------------
+# 3. Posterior summaries
+# --------------------------------------------------
+
+summary_rows = []
+
+for config, samples in loaded.items():
+
+    for j, parameter in enumerate(PARAMS):
+
+        values = samples[:, j]
+
+        lower, upper = np.quantile(
+            values, [0.025, 0.975]
+        )
+
+        summary_rows.append({
+            "configuration": config,
+            "parameter": parameter,
+            "mean": np.mean(values),
+            "median": np.median(values),
+            "sd": np.std(values, ddof=1),
+            "ci95_lower": lower,
+            "ci95_upper": upper,
+            "total_draws": len(values)
+        })
+
+
+summary_df = pd.DataFrame(summary_rows)
+
+summary_df.to_csv(
+    RESULTS / "person3_posterior_summary.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 4. Autocorrelation function
+# --------------------------------------------------
+
+def calculate_acf(values, max_lag=50):
+
+    values = np.asarray(values, dtype=float)
+    values = values - values.mean()
+
+    denominator = np.dot(values, values)
+
+    if denominator == 0:
+        return np.ones(max_lag + 1)
+
+    return np.array([
+        1.0
+    ] + [
+        np.dot(values[:-lag], values[lag:]) / denominator
+        for lag in range(1, max_lag + 1)
+    ])
+
+
+# --------------------------------------------------
+# 5. Approximate Effective Sample Size
+# --------------------------------------------------
+
+def calculate_ess(values):
+
+    values = np.asarray(values, dtype=float)
+    n = len(values)
+
+    values = values - values.mean()
+
+    fft_values = np.fft.rfft(values, n=2 * n)
+
+    autocovariance = np.fft.irfft(
+        fft_values * np.conjugate(fft_values)
+    )[:n]
+
+    autocovariance /= np.arange(n, 0, -1)
+
+    if autocovariance[0] <= 0:
+        return float(n)
+
+    rho = autocovariance / autocovariance[0]
+
     total = 0.0
 
-    for k in range(1, len(rho)-1, 2):
-        pair = rho[k] + rho[k+1]
-        if pair <= 0:
+    # Initial positive sequence approximation
+    for lag in range(1, n - 1, 2):
+
+        pair_sum = rho[lag] + rho[lag + 1]
+
+        if pair_sum <= 0:
             break
-        total += pair
 
-    tau = max(1.0, 1.0 + 2.0*total)
-    return float(min(m*n, m*n/tau))
+        total += pair_sum
 
-def acf(x, max_lag=50):
-    x = np.asarray(x, float)
-    x -= x.mean()
-    denom = np.dot(x,x)
-    return np.array([1.0] + [np.dot(x[:-k],x[k:])/denom
-                             for k in range(1,max_lag+1)])
+    integrated_autocorrelation = max(
+        1.0, 1.0 + 2.0 * total
+    )
 
-summary_rows, diagnostic_rows = [], []
-loaded = {}
-for config, files in CONFIGS.items():
-    for f in files:
-        if not f.exists():
-            raise FileNotFoundError(
-                f"Missing chain file: {f}\n"
-                "Run person3_run_chains.py first."
-            )
-    
-        df = pd.read_csv(f)
-    
-        missing = [p for p in PARAMS if p not in df.columns]
-        if missing:
-            raise ValueError(f"{f} is missing columns: {missing}")
-    
-    chains = np.stack([
-        pd.read_csv(f)[PARAMS].to_numpy(dtype=float)
-        for f in files
-    ])
-    loaded[config] = chains
-    for j, p in enumerate(PARAMS):
-        vals = chains[:,:,j].ravel()
-        lo, hi = np.quantile(vals, [0.025, 0.975])
-        summary_rows.append({
-            "configuration": config, "parameter": p,
-            "mean": vals.mean(), "median": np.median(vals),
-            "sd": vals.std(ddof=1), "ci95_lower": lo, "ci95_upper": hi
-        })
-        diagnostic_rows.append({
-            "configuration": config, "parameter": p,
-            "split_Rhat": split_rhat(chains[:,:,j]),
-            "ESS_autocorr": ess_geyer(chains[:,:,j]),
-            "total_draws": vals.size
-        })
+    return float(
+        min(n, n / integrated_autocorrelation)
+    )
 
-pd.DataFrame(summary_rows).to_csv(RESULTS/"person3_posterior_summary_rebuilt.csv", index=False)
-pd.DataFrame(diagnostic_rows).to_csv(RESULTS/"person3_diagnostics_rebuilt.csv", index=False)
 
-base = loaded["lambda_0.10"]
-for j, p in enumerate(PARAMS):
-    fig, ax = plt.subplots(figsize=(11,4))
-    for c in range(4):
-        ax.plot(base[c,:,j], linewidth=.45, label=f"Chain {c+1}")
-    ax.set(title=f"Baseline trace: {p}", xlabel="Retained iteration", ylabel=p)
-    ax.legend(ncol=4, fontsize=8)
-    fig.tight_layout()
-    fig.savefig(FIGURES/f"trace_{p}_lambda_0.10_rebuilt.png", dpi=180)
-    plt.close(fig)
+# --------------------------------------------------
+# 6. Baseline-chain diagnostics
+# --------------------------------------------------
 
-    acfs = np.stack([acf(base[c,:,j].copy(), 50) for c in range(4)])
-    mean_acf = acfs.mean(axis=0)
-    band = 1.96/np.sqrt(base.shape[1])
-    fig, ax = plt.subplots(figsize=(10,4))
-    ax.bar(np.arange(51), mean_acf, width=.65)
-    ax.axhline(band, color="gray", linestyle="--")
-    ax.axhline(-band, color="gray", linestyle="--")
-    ax.axhline(0, color="black", linewidth=.8)
-    ax.set(title=f"Baseline ACF: {p}", xlabel="Lag", ylabel="Autocorrelation")
-    fig.tight_layout()
-    fig.savefig(FIGURES/f"acf_{p}_lambda_0.10_rebuilt.png", dpi=180)
-    plt.close(fig)
-
-    fig, ax = plt.subplots(figsize=(9,4.5))
-    for config, chains in loaded.items():
-        vals = chains[:,:,j].ravel()
-        ax.hist(vals, bins=70, density=True, histtype="step",
-                linewidth=1.5, label=config)
-    ax.set(title=f"Posterior sensitivity: {p}", xlabel=p, ylabel="Density")
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(FIGURES/f"posterior_{p}_sensitivity_rebuilt.png", dpi=180)
-    plt.close(fig)
 baseline = loaded["lambda_0.10"]
 
+diagnostic_rows = []
+
+for j, parameter in enumerate(PARAMS):
+
+    values = baseline[:, j]
+
+    ess = calculate_ess(values)
+
+    diagnostic_rows.append({
+        "configuration": "lambda_0.10",
+        "parameter": parameter,
+        "ESS_autocorr": ess,
+        "total_draws": len(values),
+        "ESS_fraction": ess / len(values)
+    })
+
+
+diagnostics_df = pd.DataFrame(diagnostic_rows)
+
+diagnostics_df.to_csv(
+    RESULTS / "person3_diagnostics.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 7. Baseline trace plots
+# --------------------------------------------------
+
+for j, parameter in enumerate(PARAMS):
+
+    values = baseline[:, j]
+
+    fig, ax = plt.subplots(figsize=(11, 4))
+
+    ax.plot(values, linewidth=0.5)
+
+    ax.set_title(f"Baseline Trace Plot: {parameter}")
+    ax.set_xlabel("Retained iteration")
+    ax.set_ylabel(parameter)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES / f"trace_{parameter}_lambda_0.10.png",
+        dpi=180
+    )
+
+    plt.close(fig)
+
+
+# --------------------------------------------------
+# 8. Baseline autocorrelation plots
+# --------------------------------------------------
+
+for j, parameter in enumerate(PARAMS):
+
+    values = baseline[:, j]
+
+    acf_values = calculate_acf(values, max_lag=50)
+
+    confidence_band = 1.96 / np.sqrt(len(values))
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+
+    ax.bar(
+        np.arange(len(acf_values)),
+        acf_values,
+        width=0.65
+    )
+
+    ax.axhline(
+        confidence_band,
+        color="gray",
+        linestyle="--"
+    )
+
+    ax.axhline(
+        -confidence_band,
+        color="gray",
+        linestyle="--"
+    )
+
+    ax.axhline(0, color="black", linewidth=0.8)
+
+    ax.set_title(f"Baseline ACF: {parameter}")
+    ax.set_xlabel("Lag")
+    ax.set_ylabel("Autocorrelation")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES / f"acf_{parameter}_lambda_0.10.png",
+        dpi=180
+    )
+
+    plt.close(fig)
+
+
+# --------------------------------------------------
+# 9. Prior sensitivity posterior plots
+# --------------------------------------------------
+
+for j, parameter in enumerate(PARAMS):
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+
+    for config, samples in loaded.items():
+
+        values = samples[:, j]
+
+        ax.hist(
+            values,
+            bins=70,
+            density=True,
+            histtype="step",
+            linewidth=1.5,
+            label=config
+        )
+
+    ax.set_title(f"Posterior Sensitivity: {parameter}")
+    ax.set_xlabel(parameter)
+    ax.set_ylabel("Density")
+    ax.legend(fontsize=8)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES / f"posterior_{parameter}_sensitivity.png",
+        dpi=180
+    )
+
+    plt.close(fig)
+
+
+# --------------------------------------------------
+# 10. Export baseline posterior samples
+# --------------------------------------------------
+
 posterior_samples = pd.DataFrame({
-    "chain": np.repeat(
-        np.arange(1, baseline.shape[0] + 1),
-        baseline.shape[1]
-    ),
-    "mu": baseline[:, :, 0].reshape(-1),
-    "sigma": baseline[:, :, 1].reshape(-1),
-    "nu": baseline[:, :, 2].reshape(-1)
+    "mu": baseline[:, 0],
+    "sigma": baseline[:, 1],
+    "nu": baseline[:, 2]
 })
 
 posterior_samples.to_csv(
     RESULTS / "person3_baseline_posterior_samples.csv",
     index=False
 )
-print("Rebuilt Person 3 posterior and diagnostic summaries.")
-print("\nDiagnostic method:")
-print("- R-hat: classical split-Rhat")
-print("- ESS: custom autocorrelation-based Geyer approximation")
-print("- These are not rank-normalized R-hat or ArviZ bulk/tail ESS.")
 
+
+# --------------------------------------------------
+# 11. Final output
+# --------------------------------------------------
+
+print("\nPosterior summaries:")
+print(summary_df.to_string(index=False))
+
+print("\nBaseline diagnostics:")
+print(diagnostics_df.to_string(index=False))
+
+print("\nPerson 3 analysis completed successfully.")
+
+print("\nImportant methodological note:")
+print("- One MCMC chain is used for each prior configuration.")
+print("- ESS is an autocorrelation-based approximation.")
+print("- Conventional multi-chain R-hat is not calculated.")
+print("- Different prior configurations are not independent chains.")
