@@ -135,7 +135,22 @@ for j, p in enumerate(PARAMS):
     fig.tight_layout()
     fig.savefig(FIGURES/f"posterior_{p}_sensitivity_rebuilt.png", dpi=180)
     plt.close(fig)
+baseline = loaded["lambda_0.10"]
 
+posterior_samples = pd.DataFrame({
+    "chain": np.repeat(
+        np.arange(1, baseline.shape[0] + 1),
+        baseline.shape[1]
+    ),
+    "mu": baseline[:, :, 0].reshape(-1),
+    "sigma": baseline[:, :, 1].reshape(-1),
+    "nu": baseline[:, :, 2].reshape(-1)
+})
+
+posterior_samples.to_csv(
+    RESULTS / "person3_baseline_posterior_samples.csv",
+    index=False
+)
 print("Rebuilt Person 3 posterior and diagnostic summaries.")
 print("\nDiagnostic method:")
 print("- R-hat: classical split-Rhat")
