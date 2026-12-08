@@ -157,7 +157,7 @@ def calculate_ess(values):
     # Initial positive sequence approximation:
     # sum adjacent pairs of autocorrelations until
     # the first non-positive pair.
-    for lag in range(1, n - 1, 2):
+    for lag in range(0, n - 1, 2):
 
         pair_sum = rho[lag] + rho[lag + 1]
 
@@ -167,7 +167,8 @@ def calculate_ess(values):
         total += pair_sum
 
     integrated_autocorrelation = max(
-        1.0, 1.0 + 2.0 * total
+        1.0,
+        -1.0 + 2.0 * total
     )
 
     return float(
@@ -176,40 +177,39 @@ def calculate_ess(values):
 
 
 # --------------------------------------------------
-# 5B. Split-Rhat using four consecutive segments
+# 5B. Four-segment variance-based stability diagnostic
 # --------------------------------------------------
 
-def calculate_split_rhat(values, n_segments=4):
+def calculate_four_segment_variance_ratio(values, n_segments=4):
 
     values = np.asarray(values, dtype=float)
-    n_total = len(values)
 
-    # Use equal-length consecutive segments.
+    n_total = len(values)
     segment_length = n_total // n_segments
 
     if segment_length < 2:
         return np.nan
 
-    # Discard any leftover draws so all segments are equal.
+    # Keep equal-length consecutive segments
     usable_length = segment_length * n_segments
     values = values[:usable_length]
 
     segments = values.reshape(n_segments, segment_length)
 
-    # Mean and sample variance within each segment.
+    # Calculate segment means and variances
     segment_means = np.mean(segments, axis=1)
     segment_variances = np.var(segments, axis=1, ddof=1)
 
-    # Within-segment variance.
+    # Within-segment variance
     W = np.mean(segment_variances)
 
     if W <= 0:
         return np.nan
 
-    # Between-segment variance.
+    # Between-segment variance
     B = segment_length * np.var(segment_means, ddof=1)
 
-    # Estimated marginal posterior variance.
+    # Estimated variance
     var_hat = (
         ((segment_length - 1) / segment_length) * W
         + B / segment_length
@@ -229,16 +229,17 @@ for j, parameter in enumerate(PARAMS):
 
     values = baseline[:, j]
 
-
-    
     ess = calculate_ess(values)
     posterior_sd = np.std(values, ddof=1)
 
-    # Approximate Monte Carlo standard error of posterior mean
+    # Approximate MCSE of the posterior mean
     mcse = posterior_sd / np.sqrt(ess)
 
-    # Split-Rhat from four consecutive segments of this one chain
-    split_rhat = calculate_split_rhat(values, n_segments=4)
+    # Supplementary four-segment stability diagnostic
+    four_segment_ratio = calculate_four_segment_variance_ratio(
+        values,
+        n_segments=4
+    )
 
     diagnostic_rows.append({
         "configuration": "lambda_0.10",
@@ -247,11 +248,9 @@ for j, parameter in enumerate(PARAMS):
         "ESS_fraction": ess / len(values),
         "posterior_sd": posterior_sd,
         "MCSE_mean": mcse,
-        "split_Rhat_4_segments": split_rhat,
+        "four_segment_variance_ratio": four_segment_ratio,
         "total_draws": len(values)
     })
-
-
 
 diagnostics_df = pd.DataFrame(diagnostic_rows)
 
@@ -461,7 +460,7 @@ print("- ESS is an autocorrelation-based approximation.")
 print("- MCSE is calculated using the approximate ESS.")
 print("- ACF confidence bands are approximate reference bounds.")
 print("- Half-chain comparisons are descriptive stability checks.")
-print("- Split-Rhat is calculated using four consecutive segments of the baseline chain.")
-print("- This is a single-chain diagnostic, not conventional multi-chain R-hat.")
-print("- The four segments are not independent chains.")
-print("- Different prior configurations are not independent chains.")
+print("- A four-segment variance-based diagnostic is reported as a supplementary stability check.")
+print("- The diagnostic compares between-segment and within-segment variability.")
+print("- The four segments come from one consecutive MCMC chain and are not independent chains.")
+print("- This diagnostic is not conventional multi-chain split-Rhat and does not establish convergence.")
