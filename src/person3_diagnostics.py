@@ -56,6 +56,9 @@ for config, file_path in CONFIGS.items():
 
     samples = df[PARAMS].to_numpy(dtype=float)
 
+    if len(samples) < 4:
+        raise ValueError(f"Not enough samples in {file_path}")
+
     if not np.isfinite(samples).all():
         raise ValueError(f"Non-finite values found in {file_path}")
 
@@ -76,9 +79,7 @@ for config, samples in loaded.items():
 
         values = samples[:, j]
 
-        lower, upper = np.quantile(
-            values, [0.025, 0.975]
-        )
+        lower, upper = np.quantile(values, [0.025, 0.975])
 
         summary_rows.append({
             "configuration": config,
@@ -90,7 +91,6 @@ for config, samples in loaded.items():
             "ci95_upper": upper,
             "total_draws": len(values)
         })
-
 
 summary_df = pd.DataFrame(summary_rows)
 
@@ -107,19 +107,22 @@ summary_df.to_csv(
 def calculate_acf(values, max_lag=50):
 
     values = np.asarray(values, dtype=float)
-    values = values - values.mean()
 
+    if len(values) <= max_lag:
+        max_lag = len(values) - 1
+
+    values = values - values.mean()
     denominator = np.dot(values, values)
 
     if denominator == 0:
         return np.ones(max_lag + 1)
 
-    return np.array([
-        1.0
-    ] + [
-        np.dot(values[:-lag], values[lag:]) / denominator
-        for lag in range(1, max_lag + 1)
-    ])
+    return np.array(
+        [1.0] + [
+            np.dot(values[:-lag], values[lag:]) / denominator
+            for lag in range(1, max_lag + 1)
+        ]
+    )
 
 
 # --------------------------------------------------
@@ -130,6 +133,9 @@ def calculate_ess(values):
 
     values = np.asarray(values, dtype=float)
     n = len(values)
+
+    if n < 4:
+        return float(n)
 
     values = values - values.mean()
 
@@ -148,7 +154,9 @@ def calculate_ess(values):
 
     total = 0.0
 
-    # Initial positive sequence approximation
+    # Initial positive sequence approximation:
+    # sum adjacent pairs of autocorrelations until
+    # the first non-positive pair.
     for lag in range(1, n - 1, 2):
 
         pair_sum = rho[lag] + rho[lag + 1]
@@ -168,7 +176,7 @@ def calculate_ess(values):
 
 
 # --------------------------------------------------
-# 6. Baseline-chain diagnostics
+# 6. Baseline-chain diagnostics and MCSE
 # --------------------------------------------------
 
 baseline = loaded["lambda_0.10"]
@@ -180,15 +188,20 @@ for j, parameter in enumerate(PARAMS):
     values = baseline[:, j]
 
     ess = calculate_ess(values)
+    posterior_sd = np.std(values, ddof=1)
+
+    # Approximate Monte Carlo standard error of posterior mean
+    mcse = posterior_sd / np.sqrt(ess)
 
     diagnostic_rows.append({
         "configuration": "lambda_0.10",
         "parameter": parameter,
         "ESS_autocorr": ess,
-        "total_draws": len(values),
-        "ESS_fraction": ess / len(values)
+        "ESS_fraction": ess / len(values),
+        "posterior_sd": posterior_sd,
+        "MCSE_mean": mcse,
+        "total_draws": len(values)
     })
-
 
 diagnostics_df = pd.DataFrame(diagnostic_rows)
 
@@ -199,7 +212,57 @@ diagnostics_df.to_csv(
 
 
 # --------------------------------------------------
-# 7. Baseline trace plots
+# 7. First-half vs second-half chain stability
+# --------------------------------------------------
+
+stability_rows = []
+
+for j, parameter in enumerate(PARAMS):
+
+    values = baseline[:, j]
+    midpoint = len(values) // 2
+
+    first_half = values[:midpoint]
+    second_half = values[midpoint:]
+
+    stability_rows.append({
+        "parameter": parameter,
+        "first_half_mean": np.mean(first_half),
+        "second_half_mean": np.mean(second_half),
+        "first_half_sd": np.std(first_half, ddof=1),
+        "second_half_sd": np.std(second_half, ddof=1),
+        "mean_difference": (
+            np.mean(second_half) - np.mean(first_half)
+        ),
+        "first_half_draws": len(first_half),
+        "second_half_draws": len(second_half)
+    })
+
+stability_df = pd.DataFrame(stability_rows)
+
+stability_df.to_csv(
+    RESULTS / "person3_chain_stability.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 8. Posterior parameter correlations
+# --------------------------------------------------
+
+correlation_df = pd.DataFrame(
+    np.corrcoef(baseline.T),
+    index=PARAMS,
+    columns=PARAMS
+)
+
+correlation_df.to_csv(
+    RESULTS / "person3_posterior_correlation.csv"
+)
+
+
+# --------------------------------------------------
+# 9. Baseline trace plots
 # --------------------------------------------------
 
 for j, parameter in enumerate(PARAMS):
@@ -225,7 +288,7 @@ for j, parameter in enumerate(PARAMS):
 
 
 # --------------------------------------------------
-# 8. Baseline autocorrelation plots
+# 10. Baseline autocorrelation plots
 # --------------------------------------------------
 
 for j, parameter in enumerate(PARAMS):
@@ -273,7 +336,7 @@ for j, parameter in enumerate(PARAMS):
 
 
 # --------------------------------------------------
-# 9. Prior sensitivity posterior plots
+# 11. Prior sensitivity posterior plots
 # --------------------------------------------------
 
 for j, parameter in enumerate(PARAMS):
@@ -309,7 +372,7 @@ for j, parameter in enumerate(PARAMS):
 
 
 # --------------------------------------------------
-# 10. Export baseline posterior samples
+# 12. Export baseline posterior samples
 # --------------------------------------------------
 
 posterior_samples = pd.DataFrame({
@@ -325,7 +388,7 @@ posterior_samples.to_csv(
 
 
 # --------------------------------------------------
-# 11. Final output
+# 13. Final output
 # --------------------------------------------------
 
 print("\nPosterior summaries:")
@@ -334,10 +397,19 @@ print(summary_df.to_string(index=False))
 print("\nBaseline diagnostics:")
 print(diagnostics_df.to_string(index=False))
 
+print("\nChain stability:")
+print(stability_df.to_string(index=False))
+
+print("\nPosterior parameter correlations:")
+print(correlation_df)
+
 print("\nPerson 3 analysis completed successfully.")
 
-print("\nImportant methodological note:")
-print("- One MCMC chain is used for each prior configuration.")
+print("\nImportant methodological notes:")
+print("- One chain is used for each prior configuration.")
 print("- ESS is an autocorrelation-based approximation.")
+print("- MCSE is calculated using the approximate ESS.")
+print("- ACF confidence bands are approximate reference bounds.")
+print("- Half-chain comparisons are descriptive stability checks.")
 print("- Conventional multi-chain R-hat is not calculated.")
 print("- Different prior configurations are not independent chains.")
