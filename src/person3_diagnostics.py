@@ -176,6 +176,48 @@ def calculate_ess(values):
 
 
 # --------------------------------------------------
+# 5B. Split-Rhat using four consecutive segments
+# --------------------------------------------------
+
+def calculate_split_rhat(values, n_segments=4):
+
+    values = np.asarray(values, dtype=float)
+    n_total = len(values)
+
+    # Use equal-length consecutive segments.
+    segment_length = n_total // n_segments
+
+    if segment_length < 2:
+        return np.nan
+
+    # Discard any leftover draws so all segments are equal.
+    usable_length = segment_length * n_segments
+    values = values[:usable_length]
+
+    segments = values.reshape(n_segments, segment_length)
+
+    # Mean and sample variance within each segment.
+    segment_means = np.mean(segments, axis=1)
+    segment_variances = np.var(segments, axis=1, ddof=1)
+
+    # Within-segment variance.
+    W = np.mean(segment_variances)
+
+    if W <= 0:
+        return np.nan
+
+    # Between-segment variance.
+    B = segment_length * np.var(segment_means, ddof=1)
+
+    # Estimated marginal posterior variance.
+    var_hat = (
+        ((segment_length - 1) / segment_length) * W
+        + B / segment_length
+    )
+
+    return float(np.sqrt(var_hat / W))
+
+# --------------------------------------------------
 # 6. Baseline-chain diagnostics and MCSE
 # --------------------------------------------------
 
@@ -187,11 +229,16 @@ for j, parameter in enumerate(PARAMS):
 
     values = baseline[:, j]
 
+
+    
     ess = calculate_ess(values)
     posterior_sd = np.std(values, ddof=1)
 
     # Approximate Monte Carlo standard error of posterior mean
     mcse = posterior_sd / np.sqrt(ess)
+
+    # Split-Rhat from four consecutive segments of this one chain
+    split_rhat = calculate_split_rhat(values, n_segments=4)
 
     diagnostic_rows.append({
         "configuration": "lambda_0.10",
@@ -200,8 +247,11 @@ for j, parameter in enumerate(PARAMS):
         "ESS_fraction": ess / len(values),
         "posterior_sd": posterior_sd,
         "MCSE_mean": mcse,
+        "split_Rhat_4_segments": split_rhat,
         "total_draws": len(values)
     })
+
+
 
 diagnostics_df = pd.DataFrame(diagnostic_rows)
 
@@ -411,5 +461,7 @@ print("- ESS is an autocorrelation-based approximation.")
 print("- MCSE is calculated using the approximate ESS.")
 print("- ACF confidence bands are approximate reference bounds.")
 print("- Half-chain comparisons are descriptive stability checks.")
-print("- Conventional multi-chain R-hat is not calculated.")
+print("- Split-Rhat is calculated using four consecutive segments of the baseline chain.")
+print("- This is a single-chain diagnostic, not conventional multi-chain R-hat.")
+print("- The four segments are not independent chains.")
 print("- Different prior configurations are not independent chains.")
