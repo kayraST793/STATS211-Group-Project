@@ -285,7 +285,7 @@ Posterior summaries show that $\mu$ and $\sigma$ remain particularly stable acro
 
 The posterior correlation analysis identifies a positive relationship between $\sigma$ and $\nu$, indicating that these parameters are associated in the posterior distribution.
 
-Overall, the results provide a diagnostic and statistical assessment of the posterior samples, their sampling behavior, and their sensitivity to prior choices. However, the ESS, MCSE, and segment-based stability measures are approximate or descriptive diagnostics. Because only one chain is available for each posterior target, convergence cannot be fully verified using conventional multi-chain diagnostics.
+Overall, the results provide a diagnostic and statistical assessment of the posterior samples, their sampling behavior, and their sensitivity to prior choices. Trace plots, ACF plots, ESS, MCSE, and the half-chain and four-segment stability checks collectively provide evidence of sampling stability and limited serial dependence in the retained draws. Following instructor guidance, a single chain was run for each posterior target; convergence is therefore assessed using single-chain diagnostics rather than multi-chain R-hat. The ESS and MCSE values are based on an autocorrelation-based approximation, while the segment-based checks are descriptive stability measures rather than formal tests. Therefore, these diagnostics provide supporting evidence of well-behaved sampling but should not be interpreted as proof of convergence.
 
 ## 12. Reproducibility
 
