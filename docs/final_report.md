@@ -23,7 +23,7 @@ Historical daily price data for the SPDR Gold Shares ETF (GLD) were sourced from
 
 GLD was selected to investigate the financial risk associated with gold market returns.
 
-![GLD adjusted closing prices](figures/eda/prices_time_series.png)
+![GLD adjusted closing prices](../figures/eda/prices_time_series.png)
 
 *Figure 1. GLD adjusted closing price time series.*
 
@@ -59,13 +59,13 @@ The most extreme negative log return occurred on January 30, 2026, with a value 
 
 ### 2.3 Return Time Series and Distribution
 
-![Daily log returns](figures/eda/returns_time_series.png)
+![Daily log returns](../figures/eda/returns_time_series.png)
 
 *Figure 2. GLD daily log-return time series.*
 
 Daily returns generally fluctuate around zero. However, larger fluctuations appear more frequently in 2025 and 2026. Periods of large fluctuations suggest potential volatility clustering, a common characteristic of financial returns [2]. This is relevant because the proposed Student-t model assumes a constant scale parameter throughout the observation period.
 
-![Return histogram](figures/eda/returns_histogram.png)
+![Return histogram](../figures/eda/returns_histogram.png)
 
 *Figure 3. Histogram of GLD daily log returns with a fitted Normal density.*
 
@@ -77,13 +77,13 @@ The Student-t distribution can accommodate heavier tails than the Normal distrib
 
 Autocorrelation measures the linear association between observations separated by a given number of trading days.
 
-![ACF of returns](figures/eda/returns_acf.png)
+![ACF of returns](../figures/eda/returns_acf.png)
 
 *Figure 4. Autocorrelation of daily log returns.*
 
 The lag-one sample autocorrelation of daily log returns is -0.0433, suggesting weak linear dependence between consecutive returns. However, low autocorrelation does not necessarily imply independence [2].
 
-![ACF of squared returns](figures/eda/squared_returns_acf.png)
+![ACF of squared returns](../figures/eda/squared_returns_acf.png)
 
 *Figure 5. Autocorrelation of squared daily log returns.*
 
