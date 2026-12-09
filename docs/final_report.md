@@ -111,26 +111,13 @@ The three unknown parameters are:
 The probability density function of the Student-t distribution with location parameter $\mu$, scale parameter $\sigma$, and degrees of freedom $\nu$ is given by [3, AI2]:
 
 $$
-f(r\mid\mu,\sigma,\nu)
-=
-\frac{
-\Gamma\left(\frac{\nu+1}{2}\right)
-}{
-\Gamma\left(\frac{\nu}{2}\right)
-\sqrt{\nu\pi}\sigma
-}
-\left[
-1+\frac{(r-\mu)^2}{\nu\sigma^2}
-\right]^{-\frac{\nu+1}{2}}.
+f(r\mid\mu,\sigma,\nu)=\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\sigma}\left[1+\frac{(r-\mu)^2}{\nu\sigma^2}\right]^{-\frac{\nu+1}{2}}
 $$
 
 Assuming independence, the likelihood function for the observed returns is [AI3]:
 
 $$
-L(\mu,\sigma,\nu\mid\mathbf{r})
-=
-\prod_{t=1}^{n}
-f(r_t\mid\mu,\sigma,\nu),
+L(\mu,\sigma,\nu\mid\mathbf{r})=\prod_{t=1}^{n}f(r_t\mid\mu,\sigma,\nu)
 $$
 
 where $n=753$.
@@ -150,7 +137,7 @@ $$
 A Half-Normal prior with a scale parameter of 10 is used:
 
 $$
-\sigma \sim \operatorname{HalfNormal}(10).
+\sigma \sim \mathrm{HalfNormal}(10)
 $$
 
 The Half-Normal distribution ensures that the scale parameter remains positive.
@@ -160,7 +147,7 @@ The Half-Normal distribution ensures that the scale parameter remains positive.
 A shifted Exponential prior with a rate parameter of $\lambda=0.10$ is used:
 
 $$
-\nu-2 \sim \operatorname{Exponential}(0.10).
+\nu-2 \sim \mathrm{Exponential}(0.10).
 $$
 
 We restrict $\nu>2$ to ensure finite variance, allowing for a meaningful interpretation of return volatility.
@@ -337,7 +324,7 @@ $$
 Using a positive loss convention, VaR is calculated as:
 
 $$
-\operatorname{VaR}_{c,i}=-q_{\alpha,i}.
+\mathrm{VaR}_{c,i}=-q_{\alpha,i}
 $$
 
 ### 7.2 Expected Shortfall
@@ -347,7 +334,7 @@ Expected Shortfall (ES) measures the expected loss beyond the VaR threshold [5].
 For each posterior parameter draw $i$, ES is calculated as:
 
 $$
-\operatorname{ES}_{c,i}=-\mu_i+\sigma_i\left(\frac{\nu_i+a_i^2}{\nu_i-1}\right)\frac{f_{\nu_i}(a_i)}{\alpha}.
+\mathrm{ES}_{c,i}=-\mu_i+\sigma_i\left(\frac{\nu_i+a_i^2}{\nu_i-1}\right)\frac{f_{\nu_i}(a_i)}{\alpha}.
 $$
 
 where:
@@ -460,8 +447,6 @@ Generated using OpenAI. https://chat.openai.com/
 Generated using OpenAI. https://chat.openai.com/
 
 ---
-
-## 11. AI Usage Declaration
 
 ## 11. AI Usage Declaration
 
