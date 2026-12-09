@@ -208,7 +208,7 @@ These transformations ensure that $\sigma>0$ and $\nu>2$.
 
 The initial values of $\mu$ and $\sigma$ were set to the sample mean and standard deviation of the observed returns, respectively, with $\nu$ initialized at 8.
 
-**Table 3. MCMC configuration.**
+**Table 2. MCMC configuration.**
 
 | Setting | Value |
 |---|---:|
@@ -241,17 +241,17 @@ Convergence and mixing were assessed using trace plots, autocorrelation plots, e
 
 ![Trace plot of nu](../figures/person3/trace_nu_lambda_0.10.png)
 
-**Figure 7. Posterior trace plots.**
+*Figure 6. Posterior trace plots.*
 
 The retained trace plots help evaluate how well the sampler explores the posterior distribution and whether any persistent trends are present.
 
 ![MCMC autocorrelation comparison](../figures/mcmc/acf_comparison_lambda_0.10.png)
 
-**Figure 8. Autocorrelation of posterior samples.**
+*Figure 7. Autocorrelation of posterior samples.*
 
 Autocorrelation decreases as the lag increases for all three parameters. The location parameter exhibits faster mixing than the scale and degrees-of-freedom parameters.
 
-**Table 4. Effective sample size and Monte Carlo standard error.**
+**Table 3. Effective sample size and Monte Carlo standard error.**
 
 | Parameter | Estimated ESS | MCSE |
 |---|---:|---:|
@@ -267,7 +267,7 @@ Overall, the diagnostics suggest reasonable mixing and sampling stability. Howev
 
 The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 5.
 
-**Table 5. Baseline posterior parameter estimates.**
+**Table 4. Baseline posterior parameter estimates.**
 
 | Parameter | Posterior mean | Posterior SD | 95% credible interval |
 |---|---:|---:|---|
@@ -277,7 +277,7 @@ The posterior means, standard deviations, and 95% credible intervals obtained un
 
 ![Prior and posterior distributions](../figures/mcmc/prior_vs_posterior.png)
 
-*Figure 9. Comparison of prior and posterior distributions for the three model parameters under the baseline prior specification.*
+*Figure 8. Comparison of prior and posterior distributions for the three model parameters under the baseline prior specification.*
 
 The posterior mean of $\nu$ is approximately 4.02, indicating that the fitted Student-t distribution has substantially heavier tails than the Normal distribution. This is consistent with the findings of the exploratory data analysis.
 
@@ -299,7 +299,7 @@ Under the fitted model, these residuals should approximately follow a standard S
 
 ![Scale-standardized residual time series](../figures/eda/residual_time_series.png)
 
-**Figure 11. Scale-standardized residual time series.**
+*Figure 9. Scale-standardized residual time series.*
 
 Since the fitted location and scale parameters are constant, standardization only shifts and rescales the returns. The negative skewness and volatility clustering identified during exploratory data analysis therefore remain present in the residuals.
 
@@ -307,7 +307,7 @@ Since the fitted location and scale parameters are constant, standardization onl
 
 The observed and expected tail frequencies were compared using quantiles calculated from the posterior mean estimates [3].
 
-**Table 7. Observed and expected tail frequencies.**
+**Table 5. Observed and expected tail frequencies.**
 
 | Tail probability | Expected per tail | Observed lower tail | Observed upper tail |
 |---:|---:|---:|---:|
@@ -366,7 +366,7 @@ The resulting posterior distributions were used to calculate posterior means and
 
 All estimates are expressed as percentages of daily log-return losses.
 
-**Table 9. Posterior VaR and ES estimates.**
+**Table 6. Posterior VaR and ES estimates.**
 
 | Risk measure | Posterior mean | 95% credible interval |
 |---|---:|---|
@@ -374,6 +374,18 @@ All estimates are expressed as percentages of daily log-return losses.
 | 95% ES | 3.053% | [2.703%, 3.527%] |
 | 99% VaR | 3.597% | [3.173%, 4.156%] |
 | 99% ES | 5.131% | [4.222%, 6.464%] |
+
+![Posterior distributions of VaR and ES](../figures/risk_analysis/var_es_distributions.png)
+
+*Figure 10. Posterior distributions of VaR and ES.*
+
+The posterior distributions are wider at the 99% confidence level, particularly for ES, indicating greater uncertainty when estimating more extreme losses.
+
+![Comparison of risk measures](../figures/risk_analysis/risk_comparison.png)
+
+*Figure 11. Posterior means and 95% credible intervals of VaR and ES.*
+
+Both risk measures increase with the confidence level, with ES consistently exceeding VaR.
 
 ### 7.5 Financial Interpretation
 
