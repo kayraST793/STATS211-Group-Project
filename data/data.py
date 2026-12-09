@@ -6,6 +6,7 @@ Output: data/GLD.csv
 """
 
 import yfinance as yf
+from pathlib import Path
 
 gold = yf.download(
     "GLD",
@@ -15,4 +16,5 @@ gold = yf.download(
     auto_adjust=True # Use adjusted prices to account for stock splits and dividends, ensuring daily returns reflect price changes consistently
 )
 
-gold.to_csv("GLD.csv")
+#gold.to_csv("GLD.csv")
+gold.to_csv(Path(__file__).resolve().parent / "GLD.csv")
