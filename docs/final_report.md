@@ -150,7 +150,7 @@ $$
 \nu-2 \sim \mathrm{Exponential}(0.10).
 $$
 
-We restrict $\nu>2$ to ensure finite variance, allowing for a meaningful interpretation of return volatility.
+We restrict $\nu>2$ to ensure finite variance, allowing for a meaningful interpretation of return volatility [AI1].
 
 ### 3.3 Posterior Distribution
 
