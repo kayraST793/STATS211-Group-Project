@@ -11,7 +11,7 @@
 
 This project investigates the financial risk associated with the SPDR Gold Shares ETF (GLD) using two risk measures: Value at Risk (VaR) and Expected Shortfall (ES). Daily log returns are modeled using a Student-t distribution.
 
-The model parameters are estimated using Bayesian inference and a Metropolis-within-Gibbs sampler. The resulting posterior samples are used to estimate VaR and ES while accounting for parameter uncertainty. Convergence diagnostic and model validation are conducted to assess the reliability and limitations of the results.
+The model parameters are estimated using Bayesian inference and a Metropolis-within-Gibbs sampler. The resulting posterior samples are used to estimate VaR and ES while accounting for parameter uncertainty. Convergence diagnostics and model validation are conducted to assess the reliability and limitations of the results.
 
 ---
 
@@ -480,5 +480,5 @@ Artificial intelligence tools, primarily ChatGPT & Claude, were used throughout 
 
 - **Interpretation of results:** Assisting with the interpretation of statistical results, diagnostic plots, posterior parameter estimates, model assumptions, and limitations.
 
-- **Report preparation:** Assisting revising, and improving the clarity and presentation of the final report.
+- **Report preparation:** Assisting with the revision and improvement of the clarity and presentation of the final report.
 
