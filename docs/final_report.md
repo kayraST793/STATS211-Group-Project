@@ -234,7 +234,7 @@ The retained trace plots help evaluate how well the sampler explores the posteri
 
 ![MCMC autocorrelation comparison](../figures/mcmc/acf_comparison_lambda_0.10.png)
 
-*Figure 7. Autocorrelation of posterior samples.*
+*Figure 7. Autocorrelation of the raw MCMC chains before thinning, with the selected thinning interval marked.*
 
 Autocorrelation decreases as the lag increases for all three parameters. The location parameter exhibits faster mixing than the scale and degrees-of-freedom parameters.
 
@@ -242,9 +242,9 @@ Autocorrelation decreases as the lag increases for all three parameters. The loc
 
 | Parameter | Estimated ESS | MCSE |
 |---|---:|---:|
-| $\mu$ | 9,000 | 0.000004 |
-| $\sigma$ | 8,186 | 0.000005 |
-| $\nu$ | 7,939 | 0.007306 |
+| $\mu$ | 8,448.65 | 0.0000046 |
+| $\sigma$ | 8,095.82 | 0.0000052 |
+| $\nu$ | 7,907.04 | 0.007321 |
 
 ESS was estimated using an initial-positive-sequence approximation based on the autocorrelation of posterior samples. MCSE was approximated as the posterior standard deviation divided by the square root of ESS:
 
@@ -252,7 +252,7 @@ $$
 \mathrm{MCSE} \approx \frac{\mathrm{SD}(\theta\mid\mathbf{r})}{\sqrt{\mathrm{ESS}}}.
 $$
 
-These estimates provide an indication of the simulation uncertainty in the posterior mean estimates. Since the ESS estimator is approximate, the resulting ESS and MCSE values should also be interpreted as approximate. The relatively high ESS values and small MCSE values suggest limited Monte Carlo error in the posterior mean estimates. However, these diagnostics do not independently establish convergence to the target posterior distribution. Convergence across independently initialized chains was not assessed.
+The estimated ESS values range from approximately 87.86% to 93.87% of the 9,000 retained draws. These estimates suggest relatively efficient sampling, although ESS measures sampling efficiency rather than independently establishing convergence. Since the ESS estimator is approximate, the resulting ESS and MCSE values should also be interpreted as approximate. The relatively small MCSE values indicate limited estimated Monte Carlo error in the posterior mean estimates. Convergence across independently initialized chains was not assessed.
 
 ### 5.2 Posterior Parameter Estimates
 
@@ -408,7 +408,7 @@ The wider credible intervals at the 99% confidence level indicate greater uncert
 
 This project estimated the Value at Risk (VaR) and Expected Shortfall (ES) of GLD daily log returns using a Bayesian Student-t model and Metropolis-within-Gibbs sampling.
 
-Exploratory data analysis identified heavy tails, negative skewness, and volatility clustering. The posterior mean estimate of the degrees of freedom was approximately 4.02, supporting the use of a heavy-tailed distribution. The convergence diagnostics also suggested reasonable mixing and relatively stable sampling behavior, although convergence across independently initialized chains was not assessed.
+Exploratory data analysis identified heavy tails, negative skewness, and volatility clustering. The posterior mean estimate of the degrees of freedom was approximately 4.02, supporting the use of a heavy-tailed distribution. The MCMC diagnostics indicated relatively high estimated effective sample sizes, small Monte Carlo standard errors, and broadly stable sampling behavior. However, these diagnostics do not establish convergence across independently initialized chains.
 
 The prior sensitivity analysis showed that posterior parameter estimates remained similar across the three tested prior specifications, suggesting limited sensitivity to the selected values of the exponential prior rate parameter.
 
