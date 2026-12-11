@@ -238,7 +238,7 @@ The retained trace plots help evaluate how well the sampler explores the posteri
 
 Autocorrelation decreases as the lag increases for all three parameters. The location parameter exhibits faster mixing than the scale and degrees-of-freedom parameters.
 
-**Table 3. Effective sample size and Monte Carlo standard error.**
+**Table 3a. Effective sample size and Monte Carlo standard error.**
 
 | Parameter | Estimated ESS | MCSE |
 |---|---:|---:|
@@ -253,6 +253,26 @@ $$
 $$
 
 The estimated ESS values range from approximately 87.86% to 93.87% of the 9,000 retained draws. These estimates suggest relatively efficient sampling, although ESS measures sampling efficiency rather than independently establishing convergence. Since the ESS estimator is approximate, the resulting ESS and MCSE values should also be interpreted as approximate. The relatively small MCSE values indicate limited estimated Monte Carlo error in the posterior mean estimates. Convergence across independently initialized chains was not assessed.
+
+**Table 3b. Within-chain stability: first half versus second half of the baseline chain.**
+
+| Parameter | First-half mean | Second-half mean | Difference |
+|---|---:|---:|---:|
+| $\mu$ | 0.001568 | 0.001579 | 0.000011 |
+| $\sigma$ | 0.009889 | 0.009886 | -0.000003 |
+| $\nu$ | 4.037695 | 4.012160 | -0.025536 |
+
+The posterior means from the first and second halves of the retained chain are similar for all three parameters. This provides additional evidence of within-chain stability, although agreement between the two halves alone does not prove convergence.
+
+**Table 3c. Posterior correlations between model parameters under the baseline prior specification.**
+
+| Parameter pair | Posterior correlation |
+|---|---:|
+| $\mu,\sigma$ | -0.107 |
+| $\mu,\nu$ | -0.110 |
+| $\sigma,\nu$ | 0.683 |
+
+The strongest posterior association is between $\sigma$ and $\nu$, with a positive correlation of approximately 0.683. This indicates that the scale and degrees-of-freedom parameters are positively associated in the posterior distribution. Accounting for these relationships is important when interpreting joint parameter uncertainty.
 
 ### 5.2 Posterior Parameter Estimates
 
@@ -288,6 +308,25 @@ To examine the sensitivity of the posterior estimates to the prior specification
 
 The posterior estimates remain similar across the three prior specifications. In particular, the estimated degrees of freedom remain close to 4, suggesting that the conclusion of heavy-tailed return behavior is relatively insensitive to the tested prior values. However, this analysis only examines sensitivity to the selected values of the prior rate parameter.
 
+**Table 4c. Within-chain stability: first half versus second half of the baseline chain.**
+
+| Parameter | First-half mean | Second-half mean | Difference |
+|---|---:|---:|---:|
+| $\mu$ | 0.001568 | 0.001579 | 0.000011 |
+| $\sigma$ | 0.009889 | 0.009886 | -0.000003 |
+| $\nu$ | 4.037695 | 4.012160 | -0.025536 |
+
+The posterior means from the first and second halves of the retained chain are similar for all three parameters. This provides additional evidence of within-chain stability, although agreement between the two halves alone does not prove convergence.
+
+**Table 4d. Posterior correlations between model parameters under the baseline prior specification.**
+
+| Parameter pair | Posterior correlation |
+|---|---:|
+| $\mu,\sigma$ | -0.107 |
+| $\mu,\nu$ | -0.110 |
+| $\sigma,\nu$ | 0.683 |
+
+The strongest posterior association is between $\sigma$ and $\nu$, with a positive correlation of approximately 0.683. This indicates that the scale and degrees-of-freedom parameters are positively associated in the posterior distribution. Accounting for these relationships is important when interpreting joint parameter uncertainty.
 ---
 
 ## 6. Fitted Model Assessment
