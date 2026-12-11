@@ -246,15 +246,19 @@ Autocorrelation decreases as the lag increases for all three parameters. The loc
 | $\sigma$ | 8,186 | 0.000005 |
 | $\nu$ | 7,939 | 0.007306 |
 
-The high effective sample sizes and small Monte Carlo standard errors suggest efficient sampling with little simulation error.
+ESS was estimated using an initial-positive-sequence approximation based on the autocorrelation of posterior samples. MCSE was approximated as the posterior standard deviation divided by the square root of ESS:
 
-Overall, the diagnostics suggest reasonable mixing and sampling stability. However, convergence across independently initialized chains was not assessed.
+$$
+\mathrm{MCSE} \approx \frac{\mathrm{SD}(\theta\mid\mathbf{r})}{\sqrt{\mathrm{ESS}}}.
+$$
+
+These estimates provide an indication of the simulation uncertainty in the posterior mean estimates. Since the ESS estimator is approximate, the resulting ESS and MCSE values should also be interpreted as approximate. The relatively high ESS values and small MCSE values suggest limited Monte Carlo error in the posterior mean estimates. However, these diagnostics do not independently establish convergence to the target posterior distribution. Convergence across independently initialized chains was not assessed.
 
 ### 5.2 Posterior Parameter Estimates
 
-The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 5.
+The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 4a.
 
-**Table 4. Baseline posterior parameter estimates.**
+**Table 4a. Baseline posterior parameter estimates.**
 
 | Parameter | Posterior mean | Posterior SD | 95% credible interval |
 |---|---:|---:|---|
@@ -269,6 +273,20 @@ The posterior means, standard deviations, and 95% credible intervals obtained un
 The posterior mean of $\nu$ is approximately 4.02, indicating that the fitted Student-t distribution has substantially heavier tails than the Normal distribution. This is consistent with the findings of the exploratory data analysis.
 
 The posterior distributions are more concentrated than their corresponding prior distributions, reflecting the information provided by the observed returns.
+
+### 5.3 Prior Sensitivity Analysis
+
+To examine the sensitivity of the posterior estimates to the prior specification, three values of the exponential prior rate parameter were considered: λ = 0.05, 0.10, and 0.20. The posterior means under each specification are presented in Table 4b.
+
+**Table 4b. Posterior parameter means under different prior specifications.**
+
+| Parameter | λ = 0.05 | λ = 0.10 | λ = 0.20 |
+|---|---:|---:|---:|
+| μ | 0.001571 | 0.001573 | 0.001578 |
+| σ | 0.009892 | 0.009888 | 0.009869 |
+| ν | 4.031554 | 4.024927 | 3.976494 |
+
+The posterior estimates remain similar across the three prior specifications. In particular, the estimated degrees of freedom remain close to 4, suggesting that the conclusion of heavy-tailed return behavior is relatively insensitive to the tested prior values. However, this analysis only examines sensitivity to the selected values of the prior rate parameter.
 
 ---
 
@@ -390,11 +408,13 @@ The wider credible intervals at the 99% confidence level indicate greater uncert
 
 This project estimated the Value at Risk (VaR) and Expected Shortfall (ES) of GLD daily log returns using a Bayesian Student-t model and Metropolis-within-Gibbs sampling.
 
-Exploratory data analysis identified heavy tails, negative skewness, and volatility clustering. The posterior mean estimate of the degrees of freedom was approximately 4.02, supporting the use of a heavy-tailed distribution. The convergence diagnostics also suggested reasonable mixing and sampling stability.
+Exploratory data analysis identified heavy tails, negative skewness, and volatility clustering. The posterior mean estimate of the degrees of freedom was approximately 4.02, supporting the use of a heavy-tailed distribution. The convergence diagnostics also suggested reasonable mixing and relatively stable sampling behavior, although convergence across independently initialized chains was not assessed.
+
+The prior sensitivity analysis showed that posterior parameter estimates remained similar across the three tested prior specifications, suggesting limited sensitivity to the selected values of the exponential prior rate parameter.
 
 The estimated 95% daily VaR and ES were approximately 1.96% and 3.05%, respectively, while the corresponding 99% estimates were approximately 3.60% and 5.13%. The credible intervals showed greater uncertainty when estimating more extreme losses.
 
-Although the Student-t model captures heavy-tailed behavior, its symmetry and constant scale assumptions prevent it from capturing negative skewness and volatility clustering. The tail probability comparison also suggests that the model may underestimate the frequency of extreme negative returns.
+Although the Student-t model captures heavy-tailed behavior, its symmetry and constant-scale assumptions prevent it from fully capturing the negative skewness and volatility clustering observed in the data.
 
 Overall, considering both VaR and ES provides a more complete assessment of financial risk than relying on VaR alone. However, the results should be interpreted with consideration of the model's limitations.
 
