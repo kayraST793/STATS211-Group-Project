@@ -466,6 +466,15 @@ Generated using OpenAI. https://chat.openai.com/
 [AI3] Chat-GPT-6.2. (2026, November 15). "and our likelihood?"
 Generated using OpenAI. https://chat.openai.com/
 
+[AI4] Claude Sonnet 5.5, Anthropic. (2026, December 8). "how is our project? grade and suggest improvement"
+Generated using Anthropic Claude. https://claude.ai/
+
+[AI5] Claude Sonnet 5.5, Anthropic. (2026, December 8). "check it now"
+Generated using Anthropic Claude. https://claude.ai/
+
+[AI6] Claude Sonnet 5.5, Anthropic. (2026, December 11). "access github again and check"
+Generated using Anthropic Claude. https://claude.ai/
+
 ---
 
 ## 11. AI Usage Declaration
