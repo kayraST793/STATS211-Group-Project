@@ -426,10 +426,8 @@ Overall, considering both VaR and ES provides a more complete assessment of fina
 |---|---|
 | Kayra Seike Tanrikulu | Data collection and preparation, exploratory data analysis, model assumption assessment, and final report preparation. |
 | Binderiya Enkhtuvshin | Bayesian model specification, prior selection, posterior formulation, Metropolis-within-Gibbs sampler implementation, and proposal tuning. |
-| Enkhjargal Bavuugarid | MCMC convergence diagnostics, posterior parameter analysis, and presentation design. |
+| Enkhjargal Bavuugarid | MCMC convergence diagnostics and sampling stability analysis, posterior parameter analysis, and presentation design. |
 | Ly Minh Ngoc Tran | VaR and ES estimation, uncertainty quantification, and financial interpretation. |
-
-All members contributed to conceptual design and reviewed the final draft. 
 
 ---
 
