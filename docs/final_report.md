@@ -429,6 +429,8 @@ Overall, considering both VaR and ES provides a more complete assessment of fina
 | Enkhjargal Bavuugarid | MCMC convergence diagnostics and posterior parameter analysis. |
 | Ly Minh Ngoc Tran | VaR and ES estimation, uncertainty quantification, and financial interpretation. |
 
+All members contributed to conceptual design and reviewed the final draft. 
+
 ---
 
 ## 10. References
