@@ -104,7 +104,7 @@ $$
 
 The three unknown parameters are:
 
-- $\mu$: Location parameter, representing the expected return when the mean exists.
+- $\mu$: Location parameter, representing the location parameter of the distribution.
 - $\sigma$: Scale parameter, controlling the dispersion of returns.
 - $\nu$: Degrees of freedom, controlling the heaviness of the distribution's tails.
 
@@ -211,7 +211,7 @@ The initial values of $\mu$ and $\sigma$ were set to the sample mean and standar
 
 During burn-in, proposal step sizes were adjusted every 50 iterations. Step sizes were multiplied by $e^{0.1}$ if the acceptance rate exceeded 0.44 and by $e^{-0.1}$ otherwise. After burn-in, the step sizes remained fixed.
 
-After discarding the burn-in iterations, every twentieth iteration was kept, resulting in 9,000 posterior draws for each prior specification.
+After discarding the burn-in iterations, every twentieth iteration was kept, resulting in 9,000 retained posterior draws for the baseline model.
 
 The observed acceptance rates ranged from 0.417 to 0.510 across all parameters and prior specifications, indicating that the proposal distributions were reasonably tuned.
 
@@ -220,7 +220,7 @@ The observed acceptance rates ranged from 0.417 to 0.510 across all parameters a
 ## 5. Convergence Diagnostics and Posterior Results
 
 ### 5.1 Convergence Diagnostics
-Convergence and mixing were assessed using trace plots, autocorrelation plots, effective sample size (ESS), and Monte Carlo standard error (MCSE).
+Within-chain sampling behavior and mixing were examined using trace plots, autocorrelation plots, effective sample size (ESS), and Monte Carlo standard error (MCSE).
 
 ![Trace plot of mu](../figures/person3/trace_mu_lambda_0.10.png)
 
@@ -276,9 +276,9 @@ The strongest posterior association is between $\sigma$ and $\nu$, with a positi
 
 ### 5.2 Posterior Parameter Estimates
 
-The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 4a.
+The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 4.
 
-**Table 4a. Baseline posterior parameter estimates.**
+**Table 4. Baseline posterior parameter estimates.**
 
 | Parameter | Posterior mean | Posterior SD | 95% credible interval |
 |---|---:|---:|---|
@@ -294,39 +294,6 @@ The posterior mean of $\nu$ is approximately 4.02, indicating that the fitted St
 
 The posterior distributions are more concentrated than their corresponding prior distributions, reflecting the information provided by the observed returns.
 
-### 5.3 Prior Sensitivity Analysis
-
-To examine the sensitivity of the posterior estimates to the prior specification, three values of the exponential prior rate parameter were considered: λ = 0.05, 0.10, and 0.20. The posterior means under each specification are presented in Table 4b.
-
-**Table 4b. Posterior parameter means under different prior specifications.**
-
-| Parameter | λ = 0.05 | λ = 0.10 | λ = 0.20 |
-|---|---:|---:|---:|
-| μ | 0.001571 | 0.001573 | 0.001578 |
-| σ | 0.009892 | 0.009888 | 0.009869 |
-| ν | 4.031554 | 4.024927 | 3.976494 |
-
-The posterior estimates remain similar across the three prior specifications. In particular, the estimated degrees of freedom remain close to 4, suggesting that the conclusion of heavy-tailed return behavior is relatively insensitive to the tested prior values. However, this analysis only examines sensitivity to the selected values of the prior rate parameter.
-
-**Table 4c. Within-chain stability: first half versus second half of the baseline chain.**
-
-| Parameter | First-half mean | Second-half mean | Difference |
-|---|---:|---:|---:|
-| $\mu$ | 0.001568 | 0.001579 | 0.000011 |
-| $\sigma$ | 0.009889 | 0.009886 | -0.000003 |
-| $\nu$ | 4.037695 | 4.012160 | -0.025536 |
-
-The posterior means from the first and second halves of the retained chain are similar for all three parameters. This provides additional evidence of within-chain stability, although agreement between the two halves alone does not prove convergence.
-
-**Table 4d. Posterior correlations between model parameters under the baseline prior specification.**
-
-| Parameter pair | Posterior correlation |
-|---|---:|
-| $\mu,\sigma$ | -0.107 |
-| $\mu,\nu$ | -0.110 |
-| $\sigma,\nu$ | 0.683 |
-
-The strongest posterior association is between $\sigma$ and $\nu$, with a positive correlation of approximately 0.683. This indicates that the scale and degrees-of-freedom parameters are positively associated in the posterior distribution. Accounting for these relationships is important when interpreting joint parameter uncertainty.
 ---
 
 ## 6. Fitted Model Assessment
