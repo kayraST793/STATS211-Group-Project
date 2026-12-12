@@ -416,8 +416,6 @@ This project estimated the Value at Risk (VaR) and Expected Shortfall (ES) of GL
 
 Exploratory data analysis identified heavy tails, negative skewness, and volatility clustering. The posterior mean estimate of the degrees of freedom was approximately 4.02, supporting the use of a heavy-tailed distribution. The MCMC diagnostics indicated relatively high estimated effective sample sizes, small Monte Carlo standard errors, and broadly stable sampling behavior. However, these diagnostics do not establish convergence across independently initialized chains.
 
-The prior sensitivity analysis showed that posterior parameter estimates remained similar across the three tested prior specifications, suggesting limited sensitivity to the selected values of the exponential prior rate parameter.
-
 The estimated 95% daily VaR and ES were approximately 1.96% and 3.05%, respectively, while the corresponding 99% estimates were approximately 3.60% and 5.13%. The credible intervals showed greater uncertainty when estimating more extreme losses.
 
 Although the Student-t model captures heavy-tailed behavior, its symmetry and constant-scale assumptions prevent it from fully capturing the negative skewness and volatility clustering observed in the data.
