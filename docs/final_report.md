@@ -213,7 +213,7 @@ During burn-in, proposal step sizes were adjusted every 50 iterations. Step size
 
 After discarding the burn-in iterations, every twentieth iteration was kept, resulting in 9,000 retained posterior draws for the baseline model.
 
-The observed acceptance rates ranged from 0.417 to 0.510 across all parameters and prior specifications, indicating that the proposal distributions were reasonably tuned.
+The observed acceptance rates ranged from 0.417 to 0.510 across the three parameters under the baseline prior specification, indicating that the proposal distributions were reasonably tuned.
 
 ---
 
@@ -234,7 +234,7 @@ The retained trace plots help evaluate how well the sampler explores the posteri
 
 ![MCMC autocorrelation comparison](../figures/mcmc/acf_comparison_lambda_0.10.png)
 
-*Figure 7. Autocorrelation of the raw MCMC chains before thinning, with the selected thinning interval marked.*
+*Figure 7. Autocorrelation of the Raw MCMC Chain (Before Thinning), with the selected thinning interval marked.*
 
 Autocorrelation decreases as the lag increases for all three parameters. The location parameter exhibits faster mixing than the scale and degrees-of-freedom parameters.
 
