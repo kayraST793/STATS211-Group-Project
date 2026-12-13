@@ -385,6 +385,198 @@ def plot_risk_summary(summary: pd.DataFrame) -> None:
 
     plt.close(fig)
 
+#---------------------------------------------------------------------------------------------------------
+# NEW: Posterior distributions for baseline model
+
+def plot_baseline_distributions(posterior_risk):
+
+    baseline = posterior_risk[
+        posterior_risk["lambda"].str.replace(
+            "lambda_", "", regex=False
+        ).astype(float).eq(0.10)
+    ]
+
+    if baseline.empty:
+        raise ValueError("Baseline lambda = 0.10 not found.")
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9))
+
+    measures = [
+        ("VaR_percent", "Value at Risk", "steelblue"),
+        ("ES_percent", "Expected Shortfall", "indianred"),
+    ]
+
+    for row, (column, label, color) in enumerate(measures):
+
+        for col, confidence in enumerate(CONFIDENCE_LEVELS):
+
+            ax = axes[row, col]
+
+            values = baseline.loc[
+                baseline["confidence"] == confidence,
+                column
+            ].to_numpy()
+
+            mean = np.mean(values)
+            lower, upper = np.quantile(values, [0.025, 0.975])
+
+            ax.hist(
+                values,
+                bins=45,
+                density=True,
+                color=color,
+                alpha=0.65,
+                edgecolor="white",
+            )
+
+            ax.axvspan(
+                lower, upper,
+                color=color,
+                alpha=0.15,
+                label="95% credible interval",
+            )
+
+            ax.axvline(
+                mean,
+                color="black",
+                linewidth=2,
+                label=f"Mean: {mean:.2f}%",
+            )
+
+            ax.axvline(
+                lower,
+                color=color,
+                linestyle="--",
+                linewidth=1.5,
+            )
+
+            ax.axvline(
+                upper,
+                color=color,
+                linestyle="--",
+                linewidth=1.5,
+            )
+
+            ax.set_title(f"{confidence:.0%} {label}")
+            ax.set_xlabel("Daily loss (%)")
+            ax.set_ylabel("Posterior density")
+            ax.legend()
+            ax.grid(alpha=0.15)
+
+    fig.suptitle(
+        "Posterior Distributions of Financial Risk Measures",
+        fontsize=16,
+        fontweight="bold",
+    )
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES_DIR / "var_es_distributions_baseline.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+
+# NEW: Posterior means and credible intervals for baseline model
+
+def plot_baseline_risk_summary(summary):
+
+    baseline = summary[
+        summary["lambda"].str.replace(
+            "lambda_", "", regex=False
+        ).astype(float).eq(0.10)
+    ].sort_values("confidence")
+
+    if baseline.empty:
+        raise ValueError("Baseline lambda = 0.10 not found.")
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(12, 5), sharey=True
+    )
+
+    measures = [
+        ("VaR_percent", "Value at Risk", "steelblue"),
+        ("ES_percent", "Expected Shortfall", "indianred"),
+    ]
+
+    for ax, (column, title, color) in zip(axes, measures):
+
+        mean = baseline[f"{column}_mean"].to_numpy()
+        lower = baseline[f"{column}_ci_lower"].to_numpy()
+        upper = baseline[f"{column}_ci_upper"].to_numpy()
+
+        x = np.arange(len(baseline))
+
+        ax.vlines(
+            x, lower, upper,
+            color=color,
+            linewidth=2,
+        )
+
+        ax.scatter(
+            x, mean,
+            color=color,
+            s=65,
+            zorder=3,
+            label="Posterior mean",
+        )
+
+        ax.hlines(
+            lower, x - 0.06, x + 0.06,
+            color=color,
+            linewidth=2,
+        )
+
+        ax.hlines(
+            upper, x - 0.06, x + 0.06,
+            color=color,
+            linewidth=2,
+        )
+
+        for i, value in enumerate(mean):
+
+            ax.annotate(
+                f"{value:.2f}%",
+                (x[i], value),
+                xytext=(12, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+            )
+
+        ax.set_xticks(x)
+
+        ax.set_xticklabels([
+            f"{c:.0%}"
+            for c in baseline["confidence"]
+        ])
+
+        ax.set_xlim(-0.5, len(x) - 0.5)
+        ax.set_title(title, fontsize=13)
+        ax.set_xlabel("Confidence level")
+        ax.set_ylabel("Daily loss (%)")
+        ax.grid(axis="y", alpha=0.25)
+
+    fig.suptitle(
+        "VaR and ES Posterior Means with 95% Credible Intervals",
+        fontsize=15,
+        fontweight="bold",
+    )
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES_DIR / "risk_comparison_baseline.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+#---------------------------------------------------------------------------------------------
 
 # Main execution
 
@@ -430,6 +622,10 @@ def main() -> None:
     # Generate figures.
     plot_posterior_distributions(posterior_risk)
     plot_risk_summary(summary)
+
+    # NEW: Generate additional baseline figures.
+    plot_baseline_distributions(posterior_risk)
+    plot_baseline_risk_summary(summary)
 
     print("\nRISK SUMMARY")
     print("=" * 75)

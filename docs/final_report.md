@@ -7,17 +7,37 @@
 
 ---
 
-## 1. Introduction
+## Individual Contributions
 
-This project investigates the financial risk associated with the SPDR Gold Shares ETF (GLD) using two risk measures: Value at Risk (VaR) and Expected Shortfall (ES). Daily log returns are modeled using a Student-t distribution.
-
-The model parameters are estimated using Bayesian inference and a Metropolis-within-Gibbs sampler. The resulting posterior samples are used to estimate VaR and ES while accounting for parameter uncertainty. MCMC diagnostics and model assessment are conducted to evaluate sampling behavior and identify limitations of the model.
+| Team Member | Contribution |
+|---|---|
+| Kayra Seike Tanrikulu | Data collection and preparation, exploratory data analysis, fitted model assessment, and final report. |
+| Binderiya Enkhtuvshin | Bayesian model specification, prior selection, posterior formulation, Metropolis-within-Gibbs sampler implementation, and proposal tuning. |
+| Enkhjargal Bavuugarid | MCMC convergence diagnostics and sampling stability analysis, posterior parameter analysis, and presentation design. |
+| Ly Minh Ngoc Tran | VaR and ES estimation, uncertainty quantification, and financial interpretation. |
 
 ---
 
-## 2. Data Preparation and Exploratory Data Analysis
+## AI Usage Declaration
 
-### 2.1 Data Collection and Preparation
+Artificial intelligence tools, primarily ChatGPT & Claude, were used throughout the project to assist with the following tasks:
+
+- **Conceptual Understanding:** Understanding statistical concepts, including the Student-t distribution, Bayesian inference, prior and posterior distributions, Metropolis-within-Gibbs sampling, convergence diagnostics, Value at Risk, and Expected Shortfall.
+
+- **Mathematical Formulation:** Assisted with the formulation, derivation, and verification of mathematical equations used throughout the project, including the probability density function, likelihood function, posterior distribution, and formulas for VaR & ES.
+
+- **Programming and Implementation:** Assisted with the development, review, debugging, and improvement of Python code used for data preparation, statistical analysis, Bayesian estimation, visualization, and financial risk estimation.
+
+- **Interpretation of Results:** Assisted with the interpretation of statistical results, diagnostic plots, posterior parameter estimates, model assumptions, and limitations.
+
+- **Presentation Slides:** Assisted with the organization and design of the presentation slides.
+
+- **Final Report Revision:** Assisted with the revision and improvement of the clarity and presentation of the final report.
+---
+
+## 1. Data Preparation and Exploratory Data Analysis
+
+### 1.1 Data Collection and Preparation
 
 Historical daily price data for the SPDR Gold Shares ETF (GLD) were sourced from Yahoo Finance using the `yfinance` package in Python. Approximately three years of daily price data were collected, covering November 2023 to November 2026.
 
@@ -39,7 +59,7 @@ where $P_t$ denotes the adjusted closing price on trading day $t$. The first obs
 
 The resulting dataset contains 753 daily log returns.
 
-### 2.2 Descriptive Statistics
+### 1.2 Descriptive Statistics
 
 **Table 1. Descriptive statistics of GLD daily log returns.**
 
@@ -55,15 +75,15 @@ The resulting dataset contains 753 daily log returns.
 
 The negative skewness indicates asymmetry toward negative returns, while the positive excess kurtosis suggests that extreme returns occur more frequently than expected under a Normal distribution. These findings suggest that a heavy-tailed distribution may be more appropriate than a normal distribution.
 
-The most extreme negative log return occurred on January 30, 2026, with a value of approximately -0.1084. This coincided with a sharp decline in gold prices following the nomination of Kevin Warsh as the next Federal Reserve Chair [1]. This observation was retained because it reflects an actual market event.
+The most extreme negative log return occurred on January 30, 2026, with a value of approximately -0.1084. This coincided with a sharp decline in gold prices following the nomination of Kevin Warsh as the next Federal Reserve Chair [1]. This observation was kept because it reflects an actual market event.
 
-### 2.3 Return Time Series and Distribution
+### 1.3 Return Time Series and Distribution
 
 ![Daily log returns](../figures/eda/returns_time_series.png)
 
 *Figure 2. GLD daily log-return time series.*
 
-Daily returns generally fluctuate around zero. However, larger fluctuations appear more frequently in 2025 and 2026. Periods of large fluctuations suggest potential volatility clustering, a common characteristic of financial returns [2]. This is relevant because the proposed Student-t model assumes a constant scale parameter throughout the observation period.
+Daily returns generally fluctuate around zero. However, larger fluctuations appear more frequently in 2025 and 2026. Periods of large fluctuations suggest potential volatility clustering, a common characteristic of financial returns [2]. This is relevant because the Student-t model assumes a constant scale parameter throughout the observation period.
 
 ![Return histogram](../figures/eda/returns_histogram.png)
 
@@ -73,7 +93,7 @@ The histogram compares the distribution of observed daily log returns with a fit
 
 The Student-t distribution can accommodate heavier tails than the Normal distribution. However, the symmetry of the Student-t distribution limits its ability to capture the negative skewness observed in the data.
 
-### 2.4 Serial Dependence and Volatility Clustering
+### 1.4 Serial Dependence and Volatility Clustering
 
 Autocorrelation measures the linear association between observations separated by a given number of trading days.
 
@@ -87,13 +107,13 @@ The lag-one sample autocorrelation of daily log returns is -0.0433, suggesting w
 
 *Figure 5. Autocorrelation of squared daily log returns.*
 
-In contrast, squared returns exhibit positive autocorrelation across several lags. The lag-one sample autocorrelation is 0.1381. This provides further evidence of volatility clustering, which the proposed iid Student-t model cannot capture.
+On the other hand, squared returns exhibit positive autocorrelation across several lags. The lag-one sample autocorrelation is 0.1381. This provides further evidence of potential volatility clustering, which the proposed iid Student-t model cannot fully capture.
 
 ---
 
-## 3. Bayesian Student-t Model
+## 2. Bayesian Student-t Model
 
-### 3.1 Model Specification
+### 2.1 Model Specification
 
 Daily GLD log returns are assumed to be independent and identically distributed (iid) observations from a Student-t distribution:
 
@@ -108,13 +128,13 @@ The three unknown parameters are:
 - $\sigma$: Scale parameter, controlling the dispersion of returns.
 - $\nu$: Degrees of freedom, controlling the heaviness of the distribution's tails.
 
-The probability density function of the Student-t distribution with location parameter $\mu$, scale parameter $\sigma$, and degrees of freedom $\nu$ is given by [3, AI2]:
+The probability density function of the Student-t distribution with location parameter $\mu$, scale parameter $\sigma$, and degrees of freedom $\nu$ is given by [3]:
 
 $$
 f(r\mid\mu,\sigma,\nu)=\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\sigma}\left[1+\frac{(r-\mu)^2}{\nu\sigma^2}\right]^{-\frac{\nu+1}{2}}
 $$
 
-Assuming independence, the likelihood function for the observed returns is [AI3]:
+Assuming independence, the likelihood function for the observed returns is:
 
 $$
 L(\mu,\sigma,\nu\mid\mathbf{r})=\prod_{t=1}^{n}f(r_t\mid\mu,\sigma,\nu)
@@ -122,7 +142,7 @@ $$
 
 where $n=753$.
 
-### 3.2 Prior Distributions
+### 2.2 Prior Distributions
 
 #### Location Parameter
 
@@ -150,11 +170,11 @@ $$
 \nu-2 \sim \mathrm{Exponential}(0.10).
 $$
 
-We restrict $\nu>2$ to ensure finite variance, allowing for a meaningful interpretation of return volatility [AI1].
+We restrict $\nu>2$ to ensure finite variance and to improve the interpretation of return volatility
 
-### 3.3 Posterior Distribution
+### 2.3 Posterior Distribution
 
-Using Bayes' theorem and assuming independent priors, the joint posterior distribution is proportional to the product of the likelihood and prior distributions:
+Using Bayes' theorem and assuming independent priors, the joint posterior distribution is as follows:
 
 $$
 p(\mu,\sigma,\nu\mid\mathbf{r})
@@ -163,15 +183,13 @@ L(\mu,\sigma,\nu\mid\mathbf{r})
 p(\mu)p(\sigma)p(\nu).
 $$
 
-Since the posterior distribution is difficult to sample from directly, we use a Metropolis-within-Gibbs sampler to obtain posterior samples.
-
-Although the Student-t distribution has a Normal-Gamma representation, we evaluate the Student-t likelihood directly without introducing latent variables.
+Since the posterior distribution is difficult to sample from directly, we use a Metropolis-within-Gibbs sampler to obtain posterior samples. Rather than using the Normal-Gamma representation, we evaluate the Student-t likelihood directly without introducing latent variables.
 
 ---
 
-## 4. Metropolis-within-Gibbs Sampling
+## 3. Metropolis-within-Gibbs Sampling
 
-### 4.1 Sampling Methodology
+### 3.1 Sampling Methodology
 
 The Metropolis-within-Gibbs sampler updates each parameter individually while conditioning on the current values of the remaining parameters [4, Section 11.3].
 
@@ -191,7 +209,7 @@ $$
 
 These transformations ensure that $\sigma>0$ and $\nu>2$.
 
-### 4.2 Implementation and Proposal Tuning
+### 3.2 Implementation and Proposal Tuning
 
 The initial values of $\mu$ and $\sigma$ were set to the sample mean and standard deviation of the observed returns, respectively, with $\nu$ initialized at 8.
 
@@ -217,9 +235,10 @@ The observed acceptance rates ranged from 0.417 to 0.510 across the three parame
 
 ---
 
-## 5. Convergence Diagnostics and Posterior Results
+## 4. Convergence Diagnostics and Posterior Results
 
-### 5.1 Convergence Diagnostics
+### 4.1 Convergence Diagnostics
+
 Within-chain sampling behavior and mixing were examined using trace plots, autocorrelation plots, effective sample size (ESS), and Monte Carlo standard error (MCSE).
 
 ![Trace plot of mu](../figures/person3/trace_mu_lambda_0.10.png)
@@ -236,7 +255,7 @@ The retained trace plots help evaluate how well the sampler explores the posteri
 
 *Figure 7. Autocorrelation of the Raw MCMC Chain (Before Thinning), with the selected thinning interval marked.*
 
-Autocorrelation decreases as the lag increases for all three parameters. The location parameter exhibits faster mixing than the scale and degrees-of-freedom parameters.
+Autocorrelation decreases as the lag increases for all three parametersAutocorrelation decreases with increasing lag for all three parameters, with $\mu$ mixing faster than $\sigma$ and $\nu$.
 
 **Table 3a. Effective sample size and Monte Carlo standard error.**
 
@@ -252,7 +271,7 @@ $$
 \mathrm{MCSE} \approx \frac{\mathrm{SD}(\theta\mid\mathbf{r})}{\sqrt{\mathrm{ESS}}}.
 $$
 
-The estimated ESS values range from approximately 87.86% to 93.87% of the 9,000 retained draws. These estimates suggest relatively efficient sampling, although ESS measures sampling efficiency rather than independently establishing convergence. Since the ESS estimator is approximate, the resulting ESS and MCSE values should also be interpreted as approximate. The relatively small MCSE values indicate limited estimated Monte Carlo error in the posterior mean estimates. Convergence across independently initialized chains was not assessed.
+The estimated ESS values range from approximately 87.86% to 93.87% of the 9,000 retained draws. These estimates suggest relatively efficient sampling, although ESS measures sampling efficiency rather than independently establishing convergence. Since MCSE is calculated using the estimated ESS, both values should be interpreted as approximations. The relatively small MCSE values indicate limited estimated Monte Carlo error in the posterior mean estimates. Convergence across independently initialized chains was not assessed.
 
 **Table 3b. Within-chain stability: first half versus second half of the baseline chain.**
 
@@ -272,11 +291,11 @@ The posterior means from the first and second halves of the retained chain are s
 | $\mu,\nu$ | -0.110 |
 | $\sigma,\nu$ | 0.683 |
 
-The strongest posterior association is between $\sigma$ and $\nu$, with a positive correlation of approximately 0.683. This indicates that the scale and degrees-of-freedom parameters are positively associated in the posterior distribution. Accounting for these relationships is important when interpreting joint parameter uncertainty.
+The strongest posterior association is between $\sigma$ and $\nu$, with a positive correlation of approximately 0.683. This indicates that the scale and degrees-of-freedom parameters are positively associated in the posterior distribution. These relationships should be considered when interpreting joint parameter uncertainty.
 
-### 5.2 Posterior Parameter Estimates
+### 4.2 Posterior Parameter Estimates
 
-The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification ($\lambda=0.10$) are presented in Table 4.
+The posterior means, standard deviations, and 95% credible intervals obtained under the baseline prior specification $\lambda=0.10$ are presented in Table 4.
 
 **Table 4. Baseline posterior parameter estimates.**
 
@@ -296,9 +315,9 @@ The posterior distributions are more concentrated than their corresponding prior
 
 ---
 
-## 6. Fitted Model Assessment
+## 5. Fitted Model Assessment
 
-### 6.1 Residual Analysis
+### 5.1 Residual Analysis
 
 Scale-standardized residuals were calculated using the posterior mean estimates:
 
@@ -312,9 +331,15 @@ Under the fitted model, these residuals should approximately follow a standard S
 
 *Figure 9. Scale-standardized residual time series.*
 
-Since the fitted location and scale parameters are constant, standardization only shifts and rescales the returns. The negative skewness and volatility clustering identified during exploratory data analysis therefore remain present in the residuals.
+Since the fitted location and scale parameters are constant, standardization only shifts and rescales the returns. As a result, the volatility clustering identified during exploratory data analysis remains present.
 
-### 6.2 Tail Probability Comparison
+![Distribution of scale-standardized residuals](../figures/eda/residual_histogram.png)
+
+*Figure 10. Distribution of scale-standardized residuals with the fitted Student-t density ${\nu}=4.02$.*
+
+The fitted Student-t distribution captures the overall shape of the observed residuals reasonably well, but its symmetry limits its ability to capture the observed negative skewness.
+
+### 5.2 Tail Probability Comparison
 
 The observed and expected tail frequencies were compared using quantiles calculated from the posterior mean estimates [3].
 
@@ -331,11 +356,11 @@ This comparison evaluates the model using the same data used to estimate its par
 
 ---
 
-## 7. Value at Risk and Expected Shortfall
+## 6. Value at Risk and Expected Shortfall
 
-### 7.1 Value at Risk
+### 6.1 Value at Risk
 
-Value at Risk (VaR) measures the loss threshold associated with a specified confidence level [5].
+Value at Risk (VaR) measures the loss threshold associated with a specified confidence level [5, Section 2].
 
 For a confidence level $c$, the lower-tail probability is $\alpha=1-c$.
 
@@ -351,11 +376,11 @@ $$
 \mathrm{VaR}_{c,i}=-q_{\alpha,i}
 $$
 
-### 7.2 Expected Shortfall
+### 6.2 Expected Shortfall
 
-Expected Shortfall (ES) measures the expected loss beyond the VaR threshold [5].
+Expected Shortfall (ES) measures the expected loss beyond the VaR threshold [5, Section 2].
 
-For each posterior parameter draw $i$, ES is calculated as:
+Combining the definition of ES [5] with the Student-t probability density function [3], we obtain the following closed-form expression for each posterior parameter draw $i$:
 
 $$
 \mathrm{ES}_{c,i}=-\mu_i+\sigma_i\left(\frac{\nu_i+a_i^2}{\nu_i-1}\right)\frac{f_{\nu_i}(a_i)}{\alpha}.
@@ -367,13 +392,13 @@ where:
 - $f_{\nu_i}(a_i)$ is the standard Student-t probability density evaluated at $a_i$.
 - $\alpha=1-c$.
 
-### 7.3 Posterior Uncertainty
+### 6.3 Posterior Uncertainty
 
 VaR and ES were calculated for each of the 9,000 retained posterior parameter draws at the 95% and 99% confidence levels.
 
 The resulting posterior distributions were used to calculate posterior means and 95% credible intervals. The credible intervals were obtained using the 2.5th and 97.5th percentiles of the corresponding distributions.
 
-### 7.4 Risk Estimation Results
+### 6.4 Risk Estimation Results
 
 All estimates are expressed as percentages of daily log-return losses.
 
@@ -386,31 +411,31 @@ All estimates are expressed as percentages of daily log-return losses.
 | 99% VaR | 3.597% | [3.173%, 4.156%] |
 | 99% ES | 5.131% | [4.222%, 6.464%] |
 
-![Posterior distributions of VaR and ES](../figures/risk_analysis/var_es_distributions.png)
+![Posterior distributions of VaR and ES](../figures/risk_analysis/var_es_distributions_baseline.png)
 
 *Figure 10. Posterior distributions of VaR and ES.*
 
 The posterior distributions are wider at the 99% confidence level, particularly for ES, indicating greater uncertainty when estimating more extreme losses.
 
-![Comparison of risk measures](../figures/risk_analysis/risk_comparison.png)
+![Comparison of risk measures](../figures/risk_analysis/risk_comparison_baseline.png)
 
 *Figure 11. Posterior means and 95% credible intervals of VaR and ES.*
 
 Both risk measures increase with the confidence level, with ES consistently exceeding VaR.
 
-### 7.5 Financial Interpretation
+### 6.5 Financial Interpretation
 
-The estimated 95% VaR of 1.963% indicates that daily log-return losses are expected to exceed this threshold with a probability of 5%. The corresponding ES of 3.053% represents the average loss in the worst 5% of outcomes under the model.
+The estimated 95% VaR of 1.963% represents the estimated daily log-return loss threshold associated with a 5% lower-tail probability. The corresponding ES of 3.053% represents the average loss in the worst 5% of outcomes under the model.
 
 At the 99% confidence level, VaR and ES increase to 3.597% and 5.131%, respectively.
 
-ES is higher than VaR at both confidence levels, showing that losses beyond the VaR threshold can be substantially larger.
+ES is higher than VaR at both confidence levels, showing that losses beyond the VaR threshold can be substantially larger. Since these estimates are based on daily log returns, they are not directly equivalent to simple percentage losses.
 
 The wider credible intervals at the 99% confidence level indicate greater uncertainty when estimating extreme losses. These intervals reflect uncertainty in the estimated parameters but do not account for model limitations or changes in market conditions.
 
 ---
 
-## 8. Conclusion
+## 7. Conclusion
 
 This project estimated the Value at Risk (VaR) and Expected Shortfall (ES) of GLD daily log returns using a Bayesian Student-t model and Metropolis-within-Gibbs sampling.
 
@@ -424,18 +449,7 @@ Overall, considering both VaR and ES provides a more complete assessment of fina
 
 ---
 
-## 9. Individual Contributions
-
-| Team Member | Contribution |
-|---|---|
-| Kayra Seike Tanrikulu | Data collection and preparation, exploratory data analysis, model assumption assessment, and final report preparation. |
-| Binderiya Enkhtuvshin | Bayesian model specification, prior selection, posterior formulation, Metropolis-within-Gibbs sampler implementation, and proposal tuning. |
-| Enkhjargal Bavuugarid | MCMC convergence diagnostics and sampling stability analysis, posterior parameter analysis, and presentation design. |
-| Ly Minh Ngoc Tran | VaR and ES estimation, uncertainty quantification, and financial interpretation. |
-
----
-
-## 10. References
+## 8. References
 
 [1] Associated Press. (2026, January 30).
 *US stocks fall while a break in gold fever sends metals prices plunging.*
@@ -459,39 +473,6 @@ Chapman and Hall/CRC.
 Economic Notes, 31(2), 379–388.
 https://onlinelibrary.wiley.com/doi/abs/10.1111/1468-0300.00091
 
-### AI Usage
-
-[AI1] Chat-GPT-6.2. (2026, November 14). "how many dof do we need?"
-Generated using OpenAI. https://chatgpt.com/
-
-[AI2] Chat-GPT-6.2. (2026, November 15). "based on this scipy doc, what does our pdf look like?"
-Generated using OpenAI. https://chat.openai.com/
-
-[AI3] Chat-GPT-6.2. (2026, November 15). "and our likelihood?"
-Generated using OpenAI. https://chat.openai.com/
-
-[AI4] Claude Sonnet 5.5, Anthropic. (2026, December 8). "how is our project? grade and suggest improvement"
-Generated using Anthropic Claude. https://claude.ai/
-
-[AI5] Claude Sonnet 5.5, Anthropic. (2026, December 8). "check it now"
-Generated using Anthropic Claude. https://claude.ai/
-
-[AI6] Claude Sonnet 5.5, Anthropic. (2026, December 11). "access github again and check"
-Generated using Anthropic Claude. https://claude.ai/
-
 ---
 
-## 11. AI Usage Declaration
-
-Artificial intelligence tools, primarily ChatGPT & Claude, were used throughout the project to assist with the following tasks:
-
-- **Conceptual understanding:** Understanding statistical concepts, including the Student-t distribution, Bayesian inference, prior and posterior distributions, Metropolis-within-Gibbs sampling, convergence diagnostics, Value at Risk, and Expected Shortfall.
-
-- **Mathematical formulation:** Assisting with the formulation, derivation, and verification of mathematical equations used throughout the project, including the probability density function, likelihood function, posterior distribution, and risk measures.
-
-- **Programming and implementation:** Assisting with the development, review, debugging, and improvement of Python code used for data preparation, statistical analysis, Bayesian estimation, visualization, and financial risk estimation.
-
-- **Interpretation of results:** Assisting with the interpretation of statistical results, diagnostic plots, posterior parameter estimates, model assumptions, and limitations.
-
-- **Report preparation:** Assisting with the revision and improvement of the clarity and presentation of the final report.
 
