@@ -1,0 +1,13 @@
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+
+\AtBeginDocument{
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt}
+}
+
+\let\oldincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \makebox[\linewidth][c]{\oldincludegraphics[#1]{#2}}%
+}

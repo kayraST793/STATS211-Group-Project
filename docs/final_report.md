@@ -20,19 +20,15 @@
 
 ## AI Usage Declaration
 
-Artificial intelligence tools, primarily ChatGPT & Claude, were used throughout the project to assist with the following tasks:
+Artificial intelligence tools, primarily ChatGPT and Claude, were used to assist with the following tasks:
 
-- **Conceptual Understanding:** Understanding statistical concepts, including the Student-t distribution, Bayesian inference, prior and posterior distributions, Metropolis-within-Gibbs sampling, convergence diagnostics, Value at Risk, and Expected Shortfall.
+- **Conceptual Understanding:** Understanding statistical concepts, Bayesian inference, MCMC methods, and financial risk measures.
+- **Mathematical Formulation:** Formulating, deriving, and verifying mathematical equations, including the likelihood, posterior distribution, VaR, and ES.
+- **Programming and Implementation:** Developing, reviewing, and debugging Python code for statistical analysis, visualization, and risk estimation.
+- **Interpretation of Results:** Interpreting statistical results, diagnostic plots, posterior estimates, and model limitations.
+- **Presentation Slides:** Organizing and designing presentation slides.
+- **Final Report Revision:** Improving the clarity, organization, and presentation of the report.
 
-- **Mathematical Formulation:** Assisted with the formulation, derivation, and verification of mathematical equations used throughout the project, including the probability density function, likelihood function, posterior distribution, and formulas for VaR & ES.
-
-- **Programming and Implementation:** Assisted with the development, review, debugging, and improvement of Python code used for data preparation, statistical analysis, Bayesian estimation, visualization, and financial risk estimation.
-
-- **Interpretation of Results:** Assisted with the interpretation of statistical results, diagnostic plots, posterior parameter estimates, model assumptions, and limitations.
-
-- **Presentation Slides:** Assisted with the organization and design of the presentation slides.
-
-- **Final Report Revision:** Assisted with the revision and improvement of the clarity and presentation of the final report.
 ---
 
 ## 1. Data Preparation and Exploratory Data Analysis
@@ -43,7 +39,7 @@ Historical daily price data for the SPDR Gold Shares ETF (GLD) were sourced from
 
 GLD was selected to investigate the financial risk associated with gold market returns.
 
-![GLD adjusted closing prices](../figures/eda/prices_time_series.png)
+![GLD adjusted closing prices](../figures/eda/prices_time_series.png){width=80%}
 
 *Figure 1. GLD adjusted closing price time series.*
 
@@ -79,13 +75,13 @@ The most extreme negative log return occurred on January 30, 2026, with a value 
 
 ### 1.3 Return Time Series and Distribution
 
-![Daily log returns](../figures/eda/returns_time_series.png)
+![Daily log returns](../figures/eda/returns_time_series.png){width=80%}
 
 *Figure 2. GLD daily log-return time series.*
 
 Daily returns generally fluctuate around zero. However, larger fluctuations appear more frequently in 2025 and 2026. Periods of large fluctuations suggest potential volatility clustering, a common characteristic of financial returns [2]. This is relevant because the Student-t model assumes a constant scale parameter throughout the observation period.
 
-![Return histogram](../figures/eda/returns_histogram.png)
+![Return histogram](../figures/eda/returns_histogram.png){width=65%}
 
 *Figure 3. Histogram of GLD daily log returns with a fitted Normal density.*
 
@@ -97,13 +93,13 @@ The Student-t distribution can accommodate heavier tails than the Normal distrib
 
 Autocorrelation measures the linear association between observations separated by a given number of trading days.
 
-![ACF of returns](../figures/eda/returns_acf.png)
+![ACF of returns](../figures/eda/returns_acf.png){width=70%}
 
 *Figure 4. Autocorrelation of daily log returns.*
 
 The lag-one sample autocorrelation of daily log returns is -0.0433, suggesting weak linear dependence between consecutive returns. However, low autocorrelation does not necessarily imply independence [2].
 
-![ACF of squared returns](../figures/eda/squared_returns_acf.png)
+![ACF of squared returns](../figures/eda/squared_returns_acf.png){width=70%}
 
 *Figure 5. Autocorrelation of squared daily log returns.*
 
@@ -241,21 +237,21 @@ The observed acceptance rates ranged from 0.417 to 0.510 across the three parame
 
 Within-chain sampling behavior and mixing were examined using trace plots, autocorrelation plots, effective sample size (ESS), and Monte Carlo standard error (MCSE).
 
-![Trace plot of mu](../figures/person3/trace_mu_lambda_0.10.png)
+![Trace plot of mu](../figures/person3/trace_mu_lambda_0.10.png){width=85%}
 
-![Trace plot of sigma](../figures/person3/trace_sigma_lambda_0.10.png)
+![Trace plot of sigma](../figures/person3/trace_sigma_lambda_0.10.png){width=85%}
 
-![Trace plot of nu](../figures/person3/trace_nu_lambda_0.10.png)
+![Trace plot of nu](../figures/person3/trace_nu_lambda_0.10.png){width=85%}
 
 *Figure 6. Posterior trace plots.*
 
 The retained trace plots help evaluate how well the sampler explores the posterior distribution and whether any persistent trends are present.
 
-![MCMC autocorrelation comparison](../figures/mcmc/acf_comparison_lambda_0.10.png)
+![MCMC autocorrelation comparison](../figures/mcmc/acf_comparison_lambda_0.10.png){width=65%}
 
 *Figure 7. Autocorrelation of the Raw MCMC Chain (Before Thinning), with the selected thinning interval marked.*
 
-Autocorrelation decreases as the lag increases for all three parametersAutocorrelation decreases with increasing lag for all three parameters, with $\mu$ mixing faster than $\sigma$ and $\nu$.
+Autocorrelation decreases as the lag increases for all three parameters, with $\mu$ mixing faster than $\sigma$ and $\nu$.
 
 **Table 3a. Effective sample size and Monte Carlo standard error.**
 
@@ -305,7 +301,7 @@ The posterior means, standard deviations, and 95% credible intervals obtained un
 | $\sigma$ | 0.009888 | 0.000464 | [0.008998, 0.010829] |
 | $\nu$ | 4.024927 | 0.650985 | [2.976273, 5.495432] |
 
-![Prior and posterior distributions](../figures/mcmc/prior_vs_posterior.png)
+![Prior and posterior distributions](../figures/mcmc/prior_vs_posterior.png){width=80%}
 
 *Figure 8. Comparison of prior and posterior distributions for the three model parameters under the baseline prior specification.*
 
@@ -327,13 +323,13 @@ $$
 
 Under the fitted model, these residuals should approximately follow a standard Student-t distribution with $\hat{\nu}$ degrees of freedom [3].
 
-![Scale-standardized residual time series](../figures/eda/residual_time_series.png)
+![Scale-standardized residual time series](../figures/eda/residual_time_series.png){width=70%}
 
 *Figure 9. Scale-standardized residual time series.*
 
 Since the fitted location and scale parameters are constant, standardization only shifts and rescales the returns. As a result, the volatility clustering identified during exploratory data analysis remains present.
 
-![Distribution of scale-standardized residuals](../figures/eda/residual_histogram.png)
+![Distribution of scale-standardized residuals](../figures/eda/residual_histogram.png){width=65%}
 
 *Figure 10. Distribution of scale-standardized residuals with the fitted Student-t density ${\nu}=4.02$.*
 
@@ -411,15 +407,15 @@ All estimates are expressed as percentages of daily log-return losses.
 | 99% VaR | 3.597% | [3.173%, 4.156%] |
 | 99% ES | 5.131% | [4.222%, 6.464%] |
 
-![Posterior distributions of VaR and ES](../figures/risk_analysis/var_es_distributions_baseline.png)
+![Posterior distributions of VaR and ES](../figures/risk_analysis/var_es_distributions_baseline.png){width=90%}
 
-*Figure 10. Posterior distributions of VaR and ES.*
+*Figure 11. Posterior distributions of VaR and ES.*
 
 The posterior distributions are wider at the 99% confidence level, particularly for ES, indicating greater uncertainty when estimating more extreme losses.
 
-![Comparison of risk measures](../figures/risk_analysis/risk_comparison_baseline.png)
+![Comparison of risk measures](../figures/risk_analysis/risk_comparison_baseline.png){width=80%}
 
-*Figure 11. Posterior means and 95% credible intervals of VaR and ES.*
+*Figure 12. Posterior means and 95% credible intervals of VaR and ES.*
 
 Both risk measures increase with the confidence level, with ES consistently exceeding VaR.
 
@@ -453,16 +449,16 @@ Overall, considering both VaR and ES provides a more complete assessment of fina
 
 [1] Associated Press. (2026, January 30).
 *US stocks fall while a break in gold fever sends metals prices plunging.*
-https://apnews.com/article/7f0eadba91bc2e550945eb49bc1085f3
+<https://apnews.com/article/7f0eadba91bc2e550945eb49bc1085f3>
 
 [2] Cont, R. (2001).
 *Empirical properties of asset returns: Stylized facts and statistical issues.*
 Quantitative Finance, 1(2), 223–236.
-https://doi.org/10.1080/713665670
+<https://doi.org/10.1080/713665670>
 
 [3] SciPy. (n.d.).
 *Student's t continuous random variable (scipy.stats.t).*
-https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html
+<https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html>
 
 [4] Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., & Rubin, D. B. (2013).
 *Bayesian Data Analysis* (3rd ed.).
@@ -471,8 +467,6 @@ Chapman and Hall/CRC.
 [5] Acerbi, C., & Tasche, D. (2002).
 *Expected Shortfall: A Natural Coherent Alternative to Value at Risk.*
 Economic Notes, 31(2), 379–388.
-https://onlinelibrary.wiley.com/doi/abs/10.1111/1468-0300.00091
-
----
+<https://onlinelibrary.wiley.com/doi/abs/10.1111/1468-0300.00091>
 
 
