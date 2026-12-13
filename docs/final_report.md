@@ -11,7 +11,7 @@
 
 This project investigates the financial risk associated with the SPDR Gold Shares ETF (GLD) using two risk measures: Value at Risk (VaR) and Expected Shortfall (ES). Daily log returns are modeled using a Student-t distribution.
 
-The model parameters are estimated using Bayesian inference and a Metropolis-within-Gibbs sampler. The resulting posterior samples are used to estimate VaR and ES while accounting for parameter uncertainty. Convergence diagnostics and model validation are conducted to assess the reliability and limitations of the results.
+The model parameters are estimated using Bayesian inference and a Metropolis-within-Gibbs sampler. The resulting posterior samples are used to estimate VaR and ES while accounting for parameter uncertainty. MCMC diagnostics and model assessment are conducted to evaluate sampling behavior and identify limitations of the model.
 
 ---
 
@@ -104,7 +104,7 @@ $$
 
 The three unknown parameters are:
 
-- $\mu$: Location parameter, representing the location parameter of the distribution.
+- $\mu$: Location parameter, representing the center of the return distribution.
 - $\sigma$: Scale parameter, controlling the dispersion of returns.
 - $\nu$: Degrees of freedom, controlling the heaviness of the distribution's tails.
 
@@ -292,7 +292,7 @@ The posterior means, standard deviations, and 95% credible intervals obtained un
 
 The posterior mean of $\nu$ is approximately 4.02, indicating that the fitted Student-t distribution has substantially heavier tails than the Normal distribution. This is consistent with the findings of the exploratory data analysis.
 
-The posterior distributions are more concentrated than their corresponding prior distributions, reflecting the information provided by the observed returns.
+The posterior distributions are more concentrated than their corresponding priors, reflecting the information provided by the observed returns.
 
 ---
 
