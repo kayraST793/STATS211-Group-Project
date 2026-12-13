@@ -250,6 +250,47 @@ Residual Plot Observations:
   high volatility and overestimate risk during calmer periods.
 """
 
+# 6b. Residual Distribution and Student-t Comparison------------
+
+from scipy.stats import t
+
+# Estimated degrees of freedom from posterior samples
+nu = draws["nu"].mean()
+
+plt.figure(figsize=(8, 5))
+
+# Histogram of scale-standardized residuals
+plt.hist(
+    z,
+    bins=40,
+    density=True,
+    alpha=0.6,
+    label="Observed Residuals"
+)
+
+# Overlay the fitted Student-t distribution
+x = np.linspace(z.min(), z.max(), 500)
+
+plt.plot(
+    x,
+    t.pdf(x, df=nu),
+    linewidth=2,
+    label=f"Student-t Distribution (ν = {nu:.2f})"
+)
+
+plt.title("Distribution of Scale-Standardized Residuals")
+plt.xlabel("Scale-Standardized Residual")
+plt.ylabel("Density")
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(
+    FIGURES_DIR / "residual_histogram.png",
+    dpi=300
+)
+
+plt.show()
+plt.close()
 
 # 7. Tail Probability Comparison---------------------------------
 
